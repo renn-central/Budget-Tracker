@@ -24,13 +24,26 @@ Each month has a **15th** and a **30th** tab (February's second payday is the 28
 
 Bills and daily spending go to the tab that their date falls in. Unpaid bills and unspent money move to the next tab once that payday arrives. Entries from before 2027 are not shown.
 
+## Savings
+
+The Savings tab holds the calculator and your goals. An entry with the category **Savings** shows up in a goal when its note mentions the goal's name (note "Kazakhstan May 2027" goes to the goal "Kazakhstan").
+
+- Fixed expenses count once they are fully paid. If you paid part, it counts when the carried-over rest is paid too.
+- Daily and unplanned entries count as soon as you add them.
+- If a note matches no goal, or names two goals, the entry waits under **Savings without a goal** until you pick one.
+- To change or remove one of these, edit the entry on the Budget tab. The goal follows.
+
+## Categories
+
+The Categories tab adds, renames and removes the choices for fixed and daily entries. Savings cannot be changed, because it feeds the goals.
+
 ## Starting over
 
-"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal and recurring expense. Close the tracker on other devices and tabs first.
+"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal and recurring expense. Your category names are kept. Close the tracker on other devices and tabs first.
 
 ## Backup and restore
 
-- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all paydays, income, expenses, daily spending, notes, savings goals and recurring setups.
+- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all paydays, income, expenses, daily spending, notes, savings goals, recurring setups and category names.
 - **Restore from backup…** loads such a file. It shows what is in the tracker now next to what is in the file, and asks before replacing. It replaces everything; it does not combine. A copy of the current data downloads first.
 - **Export this tab (CSV)** is for opening in a spreadsheet. It cannot be restored.
 
