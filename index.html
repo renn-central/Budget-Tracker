@@ -763,7 +763,7 @@ function changeYear(d){curViewYear+=d;document.getElementById('yearLabel').textC
 function confirmClearMonth(){document.getElementById('clearMonthLabel').textContent='Choose what to clear from '+MONTHS[curMonth]+' '+curYear+':';openModal('modalClearMonth');}
 function executeClearMonth(){
   if(document.getElementById('clearIncome').checked)window._inc=window._inc.filter(i=>{if(!i.date)return true;const p=mOfDate(i.date);return!(p.month===curMonth&&p.year===curYear);});
-  if(document.getElementById('clearFixed').checked)window._exp=window._exp.filter(e=>!(e.month===curMonth&&e.year===curYear));
+  if(document.getElementById('clearFixed').checked){const gone=window._exp.filter(e=>e.month===curMonth&&e.year===curYear);window._exp=window._exp.filter(e=>!(e.month===curMonth&&e.year===curYear));gone.forEach(rememberRemoval);}
   if(document.getElementById('clearDaily').checked)window._daily=window._daily.filter(d=>!(d.month===curMonth&&d.year===curYear));
   if(document.getElementById('clearNotes').checked)delete window._notes[curYear+'-'+curMonth];
   save();closeModal('modalClearMonth');render();toast('Month data cleared.');
@@ -893,6 +893,7 @@ function autoPopulateRecurring(){
   let added=0;
   window._recurTemplates.forEach(t=>{
     if(t.stopped)return;if(existingIds.has(t.id))return;
+    if((t.skipped||[]).includes(mStart))return;
     if(t.startDate&&mEnd<t.startDate)return;if(t.endDate&&mStart>t.endDate)return;
     // Build due date using dueDay if set, otherwise 1st of month; clamped to last day of month
     function makeDueDate(m,y,day){
@@ -918,35 +919,43 @@ function autoPopulateRecurring(){
 // AUTO CARRYOVER EXPENSES
 function autoCarryoverExpenses(){
   const pm=curMonth===0?11:curMonth-1,py=curMonth===0?curYear-1:curYear;
-  // Remove existing carryovers for current month so we recalculate fresh each time
+  // Refresh this month's carried-over entries, keeping anything already recorded on them
+  const old=new Map(window._exp.filter(e=>e.month===curMonth&&e.year===curYear&&e.carryover).map(e=>[e.carryoverFrom,e]));
   window._exp=window._exp.filter(e=>!(e.month===curMonth&&e.year===curYear&&e.carryover));
   // Look at ALL previous month entries — including carryovers — so the chain continues
   // across multiple months if the bill stays unpaid
   const prev=window._exp.filter(e=>e.month===pm&&e.year===py);
-  let added=0;
+  let changed=false;
   prev.forEach(e=>{
-    const rem=+(e.amt-(e.paid||0)).toFixed(2);
-    if(rem<=0)return; // fully paid — stop the chain
+    const root=e.carryoverFrom||e.id; // always point back to the original
+    const kept=old.get(root);
+    const rem=e.noCarry?0:+(e.amt-(e.paid||0)).toFixed(2);
+    if(rem<=0&&!(kept&&kept.paid>0))return; // nothing left and nothing recorded — stop the chain
+    const amt=Math.max(rem,kept?kept.paid||0:0);
+    if(kept){
+      if(kept.amt!==amt){kept.amt=amt;changed=true;}
+      window._exp.push(kept);return;
+    }
     // Use the original due date so the user always knows when it was first due
     const originalDate=e.originalDate||e.date;
     window._exp.push({
       id:uid(),
       date:originalDate,
       originalDate,
-      desc:e.desc.replace(' (carried over)','')+(e.carryover?' (carried over)':' (carried over)'),
-      amt:rem,
+      desc:e.desc.replace(' (carried over)','')+' (carried over)',
+      amt,
       cat:e.cat,
       note:e.note||'',
       paid:0,
       month:curMonth,
       year:curYear,
       carryover:true,
-      carryoverFrom:e.carryoverFrom||e.id, // always point back to the original
+      carryoverFrom:root,
       recurId:null
     });
-    added++;
+    changed=true;
   });
-  if(added>0)save();
+  if(changed)save();
 }
 
 // FIXED EXPENSES
@@ -958,7 +967,19 @@ function addFixedExpense(){
   save();document.getElementById('fDesc').value='';document.getElementById('fAmt').value='';document.getElementById('fDate').value='';document.getElementById('fNote').value='';
   toggleForm('fixedForm');render();toast('Expense added.');
 }
-function deleteFixedExpense(id){window._exp=window._exp.filter(e=>e.id!==id&&e.carryoverFrom!==id);save();render();toast('Removed.');}
+// Entries are rebuilt on every render, so a removal has to be recorded or it comes back
+function rememberRemoval(e){
+  if(e.carryover){
+    const pm=e.month===0?11:e.month-1,py=e.month===0?e.year-1:e.year;
+    const src=window._exp.find(x=>x.month===pm&&x.year===py&&(x.carryoverFrom||x.id)===e.carryoverFrom);
+    if(src)src.noCarry=true;
+    return;
+  }
+  const t=e.recurId&&window._recurTemplates.find(x=>x.id===e.recurId);
+  if(!t||window._exp.some(x=>x.recurId===e.recurId&&x.month===e.month&&x.year===e.year))return;
+  t.skipped=[...new Set([...(t.skipped||[]),monthStart(e.month,e.year)])];
+}
+function deleteFixedExpense(id){const gone=window._exp.find(e=>e.id===id);window._exp=window._exp.filter(e=>e.id!==id&&e.carryoverFrom!==id);if(gone)rememberRemoval(gone);save();render();toast('Removed.');}
 function openEditFixed(id){const e=window._exp.find(x=>x.id===id);if(!e)return;editingFixId=id;document.getElementById('mfDate').value=e.date||'';document.getElementById('mfDesc').value=e.desc;document.getElementById('mfAmt').value=e.amt;document.getElementById('mfPaid').value=e.paid||0;document.getElementById('mfCat').value=e.cat;document.getElementById('mfNote').value=e.note||'';openModal('modalFixed');}
 function saveFixedEdit(){const e=window._exp.find(x=>x.id===editingFixId);if(!e)return;const desc=document.getElementById('mfDesc').value.trim(),amt=parseFloat(document.getElementById('mfAmt').value),paid=parseFloat(document.getElementById('mfPaid').value)||0;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}e.date=document.getElementById('mfDate').value;e.desc=desc;e.amt=amt;e.paid=Math.min(paid,amt);e.cat=document.getElementById('mfCat').value;e.note=document.getElementById('mfNote').value.trim();save();render();closeModal('modalFixed');toast('Updated.');}
 function updatePaid(id,val){const e=window._exp.find(x=>x.id===id);if(!e)return;e.paid=Math.min(parseFloat(val)||0,e.amt);save();renderFixed();renderSummary();}
