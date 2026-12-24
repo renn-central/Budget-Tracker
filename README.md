@@ -17,3 +17,7 @@ In the [Firebase console](https://console.firebase.google.com/project/my-budget-
 If something goes wrong after step 6, check that the user ID matches exactly. Publishing rules never changes or deletes stored data.
 
 The sign-in needs the page to be opened from the website, not as a file on your computer.
+
+## Starting over
+
+"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal and recurring expense. The app cannot load a backup back in. Close the tracker on other devices and tabs first.

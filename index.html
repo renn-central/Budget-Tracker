@@ -542,6 +542,10 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <div class="section-head"><span class="section-title">📝 Monthly Notes</span><span class="section-subtitle">Jot down anything about this month</span></div>
     <div style="padding:.9rem 1.25rem;"><textarea class="notes-textarea" id="periodNotes" placeholder="e.g. Short on cash, waiting for paycheck, holiday expenses…" oninput="savePeriodNotes()"></textarea></div>
   </div>
+
+  <div style="text-align:center;margin-top:2rem;">
+    <button class="btn-sm" style="color:var(--red-text);border-color:var(--red-dim);" onclick="openEraseAll()">Erase everything…</button>
+  </div>
 </div>
 
 <!-- ══ RECURRING ══ -->
@@ -712,6 +716,13 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalClearMonth')">Cancel</button><button class="btn btn-danger" onclick="executeClearMonth()">Clear selected data</button></div>
 </div></div>
 
+<div class="modal-overlay hidden" id="modalEraseAll"><div class="modal">
+  <div class="modal-title">Erase everything</div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">This removes every month, savings goal and recurring expense, leaving a blank tracker. A backup file downloads first. The app cannot load a backup back in.<br><br>Close the tracker on your other devices and tabs first, or they can save the old data again.</div>
+  <div class="fg"><label>Type ERASE to confirm</label><input type="text" id="eaConfirm" autocomplete="off" oninput="document.getElementById('eaBtn').disabled=this.value.trim().toUpperCase()!=='ERASE'"></div>
+  <div class="modal-actions"><button class="btn" id="eaCancel" onclick="closeModal('modalEraseAll')">Cancel</button><button class="btn btn-danger" id="eaBtn" onclick="eraseAll()" disabled>Back up and erase</button></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -776,6 +787,15 @@ onAuthStateChanged(auth,user=>{
   uid=next;load();
 });
 
+// Clears the stored data first; memory is cleared only once that succeeded.
+window._eraseCloud=async()=>{
+  if(!loaded)throw new Error('not loaded');
+  const blank={incomes:[],expenses:[],daily:[],goals:[],notes:{},lastExport:Date.now(),recurTemplates:[]};
+  window._setSyncing();
+  try{await setDoc(window._docRef,blank);}catch(e){window._setSyncError();throw e;}
+  window._inc=blank.incomes;window._exp=blank.expenses;window._daily=blank.daily;window._goals=blank.goals;window._notes=blank.notes;window._lastExport=blank.lastExport;window._recurTemplates=blank.recurTemplates;
+  window._setSynced();
+};
 window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
 </script>
 
@@ -1191,6 +1211,25 @@ function exportCSV(){
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='budget_'+MONTHS[curMonth]+'_'+curYear+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
   window._lastExport=Date.now();save();document.getElementById('backupBanner').style.display='none';toast('CSV exported!');
+}
+// ERASE EVERYTHING
+function openEraseAll(){document.getElementById('eaConfirm').value='';document.getElementById('eaBtn').disabled=true;openModal('modalEraseAll');}
+function downloadBackup(){
+  const data={incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download='budget_backup_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+async function eraseAll(){
+  const btn=document.getElementById('eaBtn'),cancel=document.getElementById('eaCancel');
+  btn.disabled=true;cancel.disabled=true;
+  downloadBackup();
+  try{
+    await window._eraseCloud();
+    closeModal('modalEraseAll');render();renderRecurringPage();renderSavingsPage();
+    document.getElementById('totalSavingsVal').textContent=fmt(0);document.getElementById('totalSavingsSub').textContent='';
+    toast('Everything erased.');
+  }catch(e){console.error(e);btn.disabled=false;toast('Could not erase. Your data is unchanged.');}
+  cancel.disabled=false;
 }
 function checkBackupReminder(){if(!window._lastExport||Math.floor((Date.now()-window._lastExport)/864e5)>=14)document.getElementById('backupBanner').style.display='flex';}
 
