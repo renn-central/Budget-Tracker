@@ -122,10 +122,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .mini-btn-danger{background:var(--red-bg)!important;color:var(--red-text)!important;border:1px solid var(--red-dim)!important;}
 
 /* CALC + GOALS */
-.calc-goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
-.savings-calc,.goals-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:var(--shadow);}
+.savings-calc{margin-bottom:1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:var(--shadow);}
 .calc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;flex-wrap:wrap;gap:6px;}
 .calc-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.calc-pay{font-size:12px;padding:4px 8px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
 .calc-body{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:.9rem;}
 .calc-income-display{display:flex;flex-direction:column;gap:2px;}
 .calc-income-label{font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;}
@@ -149,10 +149,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .ts-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--green-text);}
 .ts-sub{font-size:11px;color:var(--text-faint);margin-top:1px;}
 
-/* Savings goals card — show all, scrollable */
-.goals-card-scroll{max-height:260px;overflow-y:auto;padding-right:2px;}
-.goal-summary-item{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);}
-.goal-summary-item:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0;}
 .goal-track{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;border:1px solid var(--border);margin-top:3px;}
 .goal-fill{height:100%;border-radius:3px;transition:width .4s;}
 
@@ -255,6 +251,13 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .ledger-amt{font-family:'DM Mono',monospace;font-weight:500;white-space:nowrap;}
 .ledger-in{color:var(--green-text);}
 .ledger-out{color:var(--red-text);}
+.ledger-src{display:inline-block;font-size:10px;color:var(--text-faint);border:1px solid var(--border);border-radius:4px;padding:0 5px;margin-left:6px;}
+.pick-goal{font-size:12px;height:28px;margin-left:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
+
+/* CATEGORIES PAGE */
+.cats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;}
+.cat-edit-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);min-height:44px;}
+.cat-edit-row .cat-used{flex:1;font-size:11px;color:var(--text-faint);text-align:right;}
 
 /* RECURRING PAGE */
 .recur-list-item{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;}
@@ -310,9 +313,9 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .text-right{text-align:right;}
 .text-center{text-align:center;}
 
-@media(max-width:900px){.summary-grid{grid-template-columns:1fr;}.calc-goals-grid{grid-template-columns:1fr;}.year-summary{grid-template-columns:1fr 1fr;}.highlights{grid-template-columns:1fr 1fr;}}
+@media(max-width:900px){.summary-grid{grid-template-columns:1fr;}.cats-grid{grid-template-columns:1fr;}.year-summary{grid-template-columns:1fr 1fr;}.highlights{grid-template-columns:1fr 1fr;}}
 @media(max-width:640px){
-  .app-header{padding:0 1rem;}.page{padding:1rem .75rem 4rem;}.nav-tab{padding:10px 12px;font-size:11px;}
+  .app-header{padding:0 1rem;}.page{padding:1rem .75rem 4rem;}.nav-tab{flex:1 0 auto;padding:10px 3px;font-size:11px;}
   .year-summary{grid-template-columns:1fr 1fr;}.highlights{grid-template-columns:1fr;}.section-head{flex-direction:column;align-items:flex-start;}.form-grid{grid-template-columns:1fr 1fr!important;}.calc-body{flex-direction:column;gap:10px;}.calc-vdiv{display:none;}
   .tbl-wrap{display:none;}.entry-list{display:block;}.mobile-footer.visible{display:block;}
 }
@@ -350,6 +353,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <button class="nav-tab" onclick="showPage('recurring')">🔁 Recurring</button>
   <button class="nav-tab" onclick="showPage('savings')">🏦 Savings</button>
   <button class="nav-tab" onclick="showPage('yearly')">📅 Yearly</button>
+  <button class="nav-tab" onclick="showPage('categories')">🏷 Categories</button>
 </div>
 
 <!-- ══ MAIN ══ -->
@@ -395,56 +399,6 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     </div>
   </div>
 
-  <!-- Savings Calc + Goals -->
-  <div class="calc-goals-grid">
-    <div class="savings-calc">
-      <div class="calc-header">
-        <span class="calc-title">💰 Savings Calculator</span>
-        <span style="font-size:11px;color:var(--text-faint);">Earned income only</span>
-      </div>
-      <div class="calc-body">
-        <div class="calc-income-display">
-          <span class="calc-income-label">Earned income</span>
-          <span class="calc-income-val" id="calcIncomeVal">₱0.00</span>
-          <span class="calc-income-note">Excludes carried-over balance</span>
-        </div>
-        <div class="calc-vdiv"></div>
-        <div class="calc-pct-section">
-          <span class="calc-pct-label">Savings %</span>
-          <div class="calc-pct-row">
-            <input class="pct-input" type="number" id="pSavings" value="20" min="0" max="100" oninput="updateCalc()">
-            <span style="font-size:13px;color:var(--text-muted);">%</span>
-          </div>
-        </div>
-        <div class="calc-vdiv"></div>
-        <div class="calc-result-section">
-          <div class="calc-result-label">Set aside</div>
-          <div class="calc-result-val" id="calcResult">₱0.00</div>
-          <div class="calc-bar-wrap"><div class="calc-bar" id="calcBar" style="width:20%;"></div></div>
-          <div class="calc-note" id="calcNote"></div>
-        </div>
-      </div>
-      <!-- Total savings tracker -->
-      <div class="total-savings-strip">
-        <div>
-          <div class="ts-label">Current total savings</div>
-          <div class="ts-val" id="totalSavingsVal">₱0.00</div>
-          <div class="ts-sub" id="totalSavingsSub"></div>
-        </div>
-        <button onclick="showPage('savings')" style="background:none;border:none;color:var(--blue-text);cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;">View goals ↗</button>
-      </div>
-    </div>
-
-    <div class="goals-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;">
-        <span class="card-title-bold" style="margin-bottom:0;">Savings goals</span>
-        <button onclick="showPage('savings')" style="background:none;border:none;color:var(--blue-text);cursor:pointer;font-size:12px;font-family:inherit;">Manage ↗</button>
-      </div>
-      <!-- All goals, scrollable -->
-      <div class="goals-card-scroll" id="goalsSummary"><p style="font-size:12px;color:var(--text-faint);">No goals yet.</p></div>
-    </div>
-  </div>
-
   <!-- Fixed expenses -->
   <div class="section-card">
     <div class="section-head">
@@ -459,12 +413,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
         <div class="fg"><label>Due date</label><input type="date" id="fDate" min="2027-01-01" max="2028-01-14"></div>
         <div class="fg"><label>Description</label><input type="text" id="fDesc" placeholder="e.g. Cebu Rental"></div>
         <div class="fg"><label>Amount (₱)</label><input type="number" id="fAmt" placeholder="0.00" min="0" step="0.01"></div>
-        <div class="fg"><label>Category</label><select id="fCat">
-          <option>Allowance</option><option>Family Responsibility</option><option>Rent</option>
-          <option>Utilities</option><option>Loan</option><option>Savings</option><option>Food</option>
-          <option>Transport</option><option>Health</option><option>Pet Care</option><option>Education</option>
-          <option>Lent Money</option><option>Events / Gifts</option><option>Other</option>
-        </select></div>
+        <div class="fg"><label>Category</label><select id="fCat"></select></div>
         <div class="fg"><label>Notes (optional)</label><input type="text" id="fNote" placeholder="e.g. splitting with someone"></div>
       </div>
       <div class="form-actions"><button class="btn" onclick="toggleForm('fixedForm')">Cancel</button><button class="btn btn-filled" onclick="addFixedExpense()">Add expense</button></div>
@@ -500,12 +449,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
         <div class="fg"><label>Date</label><input type="date" id="dDate" min="2027-01-01" max="2028-01-14"></div>
         <div class="fg"><label>Description</label><input type="text" id="dDesc" placeholder="e.g. Food delivery"></div>
         <div class="fg"><label>Amount (₱)</label><input type="number" id="dAmt" placeholder="0.00" min="0" step="0.01"></div>
-        <div class="fg"><label>Category</label><select id="dCat">
-          <option>Food</option><option>Transport</option><option>Shopping</option><option>Health</option>
-          <option>Send / Transfer</option><option>Entertainment</option><option>Personal care</option>
-          <option>Family Responsibility</option><option>Pet Care</option><option>Education</option>
-          <option>Lent Money</option><option>Events / Gifts</option><option>Other</option>
-        </select></div>
+        <div class="fg"><label>Category</label><select id="dCat"></select></div>
         <div class="fg"><label>Notes (optional)</label><input type="text" id="dNote" placeholder="e.g. for ruthsend's project"></div>
       </div>
       <div class="form-actions"><button class="btn" onclick="toggleForm('dailyForm')">Cancel</button><button class="btn btn-filled" onclick="addDailyExpense()">Add entry</button></div>
@@ -574,6 +518,42 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">🏦 Savings Goals</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Track deposits, withdrawals, and progress.</div></div>
     <button class="btn-sm" onclick="openAddGoalForm()">+ New goal</button>
   </div>
+  <div class="savings-calc">
+      <div class="calc-header">
+        <span class="calc-title">💰 Savings Calculator</span>
+        <label style="font-size:11px;color:var(--text-faint);">Payday <select class="calc-pay" id="calcPay" onchange="calcIdx=+this.value;updateCalc()"></select></label>
+      </div>
+      <div class="calc-body">
+        <div class="calc-income-display">
+          <span class="calc-income-label">Earned income</span>
+          <span class="calc-income-val" id="calcIncomeVal">₱0.00</span>
+          <span class="calc-income-note">Excludes carried-over balance</span>
+        </div>
+        <div class="calc-vdiv"></div>
+        <div class="calc-pct-section">
+          <span class="calc-pct-label">Savings %</span>
+          <div class="calc-pct-row">
+            <input class="pct-input" type="number" id="pSavings" value="20" min="0" max="100" oninput="updateCalc()">
+            <span style="font-size:13px;color:var(--text-muted);">%</span>
+          </div>
+        </div>
+        <div class="calc-vdiv"></div>
+        <div class="calc-result-section">
+          <div class="calc-result-label">Set aside</div>
+          <div class="calc-result-val" id="calcResult">₱0.00</div>
+          <div class="calc-bar-wrap"><div class="calc-bar" id="calcBar" style="width:20%;"></div></div>
+          <div class="calc-note" id="calcNote"></div>
+        </div>
+      </div>
+      <!-- Total savings tracker -->
+      <div class="total-savings-strip">
+        <div>
+          <div class="ts-label">Current total savings</div>
+          <div class="ts-val" id="totalSavingsVal">₱0.00</div>
+          <div class="ts-sub" id="totalSavingsSub"></div>
+        </div>
+      </div>
+    </div>
   <div id="savingsPage"></div>
 </div>
 
@@ -607,6 +587,12 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   </div>
 </div>
 
+<!-- ══ CATEGORIES ══ -->
+<div class="page" id="page-categories">
+  <div style="margin-bottom:1.25rem;"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">🏷 Categories</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Renaming updates your existing entries. Deleting only removes the choice; old entries keep the name.</div></div>
+  <div class="cats-grid" id="catsPage"></div>
+</div>
+
 <!-- MODALS -->
 <div class="modal-overlay hidden" id="modalIncome"><div class="modal">
   <div class="modal-title">Edit income entry</div>
@@ -625,12 +611,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <div class="fg"><label>Description</label><input type="text" id="mfDesc"></div>
     <div class="fg"><label>Amount (₱)</label><input type="number" id="mfAmt" min="0" step="0.01"></div>
     <div class="fg"><label>Amount paid (₱)</label><input type="number" id="mfPaid" min="0" step="0.01"></div>
-    <div class="fg"><label>Category</label><select id="mfCat">
-      <option>Allowance</option><option>Family Responsibility</option><option>Rent</option>
-      <option>Utilities</option><option>Loan</option><option>Savings</option><option>Food</option>
-      <option>Transport</option><option>Health</option><option>Pet Care</option><option>Education</option>
-      <option>Lent Money</option><option>Events / Gifts</option><option>Other</option>
-    </select></div>
+    <div class="fg"><label>Category</label><select id="mfCat"></select></div>
     <div class="fg"><label>Notes</label><input type="text" id="mfNote"></div>
   </div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalFixed')">Cancel</button><button class="btn btn-filled" onclick="saveFixedEdit()">Save</button></div>
@@ -642,12 +623,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <div class="fg"><label>Date</label><input type="date" id="mdDate" min="2027-01-01" max="2028-01-14"></div>
     <div class="fg"><label>Description</label><input type="text" id="mdDesc"></div>
     <div class="fg"><label>Amount (₱)</label><input type="number" id="mdAmt" min="0" step="0.01"></div>
-    <div class="fg"><label>Category</label><select id="mdCat">
-      <option>Food</option><option>Transport</option><option>Shopping</option><option>Health</option>
-      <option>Send / Transfer</option><option>Entertainment</option><option>Personal care</option>
-      <option>Family Responsibility</option><option>Pet Care</option><option>Education</option>
-      <option>Lent Money</option><option>Events / Gifts</option><option>Other</option>
-    </select></div>
+    <div class="fg"><label>Category</label><select id="mdCat"></select></div>
     <div class="fg"><label>Notes</label><input type="text" id="mdNote"></div>
   </div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalDaily')">Cancel</button><button class="btn btn-filled" onclick="saveDailyEdit()">Save</button></div>
@@ -655,6 +631,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
 <div class="modal-overlay hidden" id="modalGoal"><div class="modal">
   <div class="modal-title">Edit savings goal</div>
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:.9rem;">Savings entries from your Budget go to the goal whose name is in their note.</div>
   <div class="modal-form-grid">
     <div class="fg"><label>Goal name</label><input type="text" id="mgName"></div>
     <div class="fg"><label>Target amount (₱)</label><input type="number" id="mgTarget" min="0" step="0.01"></div>
@@ -676,12 +653,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="modal-form-grid">
     <div class="fg"><label>Description</label><input type="text" id="rrDesc" placeholder="e.g. Brother's allowance"></div>
     <div class="fg"><label>Amount (₱)</label><input type="number" id="rrAmt" placeholder="0.00" min="0" step="0.01"></div>
-    <div class="fg"><label>Category</label><select id="rrCat">
-      <option>Allowance</option><option>Family Responsibility</option><option>Rent</option>
-      <option>Utilities</option><option>Loan</option><option>Savings</option><option>Food</option>
-      <option>Transport</option><option>Health</option><option>Pet Care</option><option>Education</option>
-      <option>Lent Money</option><option>Events / Gifts</option><option>Other</option>
-    </select></div>
+    <div class="fg"><label>Category</label><select id="rrCat"></select></div>
     <div class="fg"><label>Notes (optional)</label><input type="text" id="rrNote"></div>
     <div class="fg"><label>Recurrence type</label><select id="rrType" onchange="updateRecurFields()">
       <option value="everyMonth">Every month</option>
@@ -719,7 +691,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="clearDaily" checked> Daily spending</label>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="clearNotes"> Notes</label>
   </div>
-  <div style="font-size:12px;color:var(--red-text);background:var(--red-bg);padding:8px 12px;border-radius:7px;">⚠ This cannot be undone.</div>
+  <div style="font-size:12px;color:var(--red-text);background:var(--red-bg);padding:8px 12px;border-radius:7px;">⚠ This cannot be undone. Savings entries you clear also leave their goals.</div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalClearMonth')">Cancel</button><button class="btn btn-danger" onclick="executeClearMonth()">Clear selected data</button></div>
 </div></div>
 
@@ -785,7 +757,7 @@ async function load(){
   gate('Loading your data…',{spinner:true});
   try{
     const s=await getDoc(window._docRef);const d=s.exists()?s.data():{};
-    window._inc=d.incomes||[];window._exp=d.expenses||[];window._daily=d.daily||[];window._goals=d.goals||[];window._notes=d.notes||{};window._lastExport=d.lastExport||0;window._recurTemplates=d.recurTemplates||[];
+    window._inc=d.incomes||[];window._exp=d.expenses||[];window._daily=d.daily||[];window._goals=d.goals||[];window._notes=d.notes||{};window._lastExport=d.lastExport||0;window._recurTemplates=d.recurTemplates||[];window._cats=normCats(d.categories);
   }catch(e){
     console.error(e);
     // Never start the app on a failed load: the next save would overwrite the stored data with nothing.
@@ -809,13 +781,13 @@ onAuthStateChanged(auth,user=>{
 // Replaces the stored data first; memory changes only once that succeeded.
 window._replaceCloud=async data=>{
   if(!loaded)throw new Error('not loaded');
-  const next={incomes:data.incomes,expenses:data.expenses,daily:data.daily,goals:data.goals,notes:data.notes,lastExport:Date.now(),recurTemplates:data.recurTemplates};
+  const next={incomes:data.incomes,expenses:data.expenses,daily:data.daily,goals:data.goals,notes:data.notes,lastExport:Date.now(),recurTemplates:data.recurTemplates,categories:data.categories?normCats(data.categories):window._cats};
   window._setSyncing();
   try{await setDoc(window._docRef,next);}catch(e){window._setSyncError();throw e;}
-  window._inc=next.incomes;window._exp=next.expenses;window._daily=next.daily;window._goals=next.goals;window._notes=next.notes;window._lastExport=next.lastExport;window._recurTemplates=next.recurTemplates;
+  window._inc=next.incomes;window._exp=next.expenses;window._daily=next.daily;window._goals=next.goals;window._notes=next.notes;window._lastExport=next.lastExport;window._recurTemplates=next.recurTemplates;window._cats=next.categories;
   window._setSynced();
 };
-window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
+window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates,categories:window._cats});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
 </script>
 
 <script>
@@ -824,7 +796,24 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 const CAT_D={Food:'#0d2e1e|#3ecf8e',Transport:'#0e1e30|#60a8f8','Send / Transfer':'#2e1e08|#f0a830',Shopping:'#1e1030|#b08af0',Health:'#2e0e1e|#f080b0',Entertainment:'#2e1410|#f87060','Personal care':'#0e2010|#70c860','Family Responsibility':'#1e0e2e|#c070f8','Pet Care':'#1e1a30|#a070f8','Education':'#0e2818|#40d890','Lent Money':'#2e1e18|#f8a060','Events / Gifts':'#2e0e28|#f870c0',Other:'#1e1c18|#9a9790',Allowance:'#0d2e1e|#3ecf8e',Rent:'#2e1410|#f87060',Utilities:'#0e1e30|#60a8f8',Loan:'#2e0e0e|#f86060',Savings:'#0e2010|#70c860'};
 const CAT_L={Food:'#dff2eb|#0a5c45',Transport:'#deeeff|#0a3d6b','Send / Transfer':'#fdf0d8|#5c3606',Shopping:'#ede8ff|#3d1a6b',Health:'#fce8f0|#6b1a3d',Entertainment:'#fceae4|#8b3318','Personal care':'#e8f5d8|#2a5c0a','Family Responsibility':'#f0e8fe|#4a1a7b','Pet Care':'#ede8fe|#3d1a7b','Education':'#d8f8e8|#0a4828','Lent Money':'#fde8d8|#7b3a0a','Events / Gifts':'#fce8f8|#7b1a5c',Other:'#f0ede4|#3c3830',Allowance:'#dff2eb|#0a5c45',Rent:'#fceae4|#8b3318',Utilities:'#deeeff|#0a3d6b',Loan:'#fce8e8|#6b1a1a',Savings:'#e8f5d8|#2a5c0a'};
 function cc(){return document.documentElement.getAttribute('data-theme')==='light'?CAT_L:CAT_D;}
-function ctag(cat){const c=(cc()[cat]||'#1e1c18|#9a9790').split('|');return'<span class="cat-tag" style="background:'+c[0]+';color:'+c[1]+';">'+cat+'</span>';}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');}
+// Names you add yourself get a steady color picked from the built-in ones.
+function catColor(cat){const map=cc();if(Object.hasOwn(map,cat))return map[cat];const all=Object.values(map);return all[[...String(cat)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,0)%all.length];}
+function ctag(cat){const c=catColor(cat).split('|');return'<span class="cat-tag" style="background:'+c[0]+';color:'+c[1]+';">'+esc(cat)+'</span>';}
+const DEFAULT_CATS={
+  fixed:['Allowance','Family Responsibility','Rent','Utilities','Loan','Savings','Food','Transport','Health','Pet Care','Education','Lent Money','Events / Gifts','Other'],
+  daily:['Food','Transport','Shopping','Health','Savings','Send / Transfer','Entertainment','Personal care','Family Responsibility','Pet Care','Education','Lent Money','Events / Gifts','Other']
+};
+// "Savings" is what feeds the goals, so both lists always have it.
+function normCats(c){const list=k=>{const l=(Array.isArray(c&&c[k])?c[k]:DEFAULT_CATS[k]).slice();if(!l.includes('Savings'))l.push('Savings');return l;};return{fixed:list('fixed'),daily:list('daily')};}
+// An entry can keep a category that was since deleted, so the current value is always offered.
+function setCatOptions(id,kind,value){
+  const el=document.getElementById(id),list=window._cats[kind].slice(),v=value===undefined?el.value:value;
+  if(value&&!list.includes(value))list.push(value);
+  el.innerHTML=list.map(c=>'<option>'+esc(c)+'</option>').join('');
+  if(list.includes(v))el.value=v;
+}
+function fillCatSelects(){setCatOptions('fCat','fixed');setCatOptions('rrCat','fixed');setCatOptions('dCat','daily');}
 function fmt(n){return'₱'+Math.abs(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fmtS(n){return(n<0?'−':'')+fmt(n);}
 function fmtD(d){if(!d)return'—';const dt=new Date(d+'T00:00:00');return MONTHS[dt.getMonth()].slice(0,3)+' '+dt.getDate();}
@@ -847,7 +836,7 @@ function payOf(e){return e.pay||(e.carryover||e.isCarryover?null:payForDate(e.da
 function payLabel(id){const p=PAYS.find(x=>x.id===id);return p.tab==='start'?'Dec 30 pay':fmtD(id);}
 // Index of the latest payday reached: -1 before 2027.
 function todayIdx(){const t=today();return PAYS.findLastIndex(p=>p.id<=t);}
-window._inc=[];window._exp=[];window._daily=[];window._goals=[];window._notes={};window._lastExport=0;window._recurTemplates=[];
+window._inc=[];window._exp=[];window._daily=[];window._goals=[];window._notes={};window._lastExport=0;window._recurTemplates=[];window._cats=normCats();
 let cur=Math.max(0,todayIdx()); // index into PAYS
 let editingIncId=null,editingFixId=null,editingDailyId=null,editingGoalId=null,editingRecurId=null,stoppingRecurId=null;
 let expandedMonths=new Set();
@@ -867,7 +856,7 @@ function incomeDefaultDate(){return cur===0?FIRST_PAY:period().id;}
 function validIncomeDate(ds){return!!ds&&ds>=FIRST_PAY&&ds<=YEAR+'-12-31';}
 // Today if it falls in the open tab, otherwise that tab's payday.
 function defaultDate(){const t=today();return payForDate(t)===period().id?t:period().id;}
-function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');const i={main:0,recurring:1,savings:2,yearly:3};document.querySelectorAll('.nav-tab')[i[n]].classList.add('active');if(n==='yearly')renderYearly();if(n==='savings')renderSavingsPage();if(n==='recurring')renderRecurringPage();}
+function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');const i={main:0,recurring:1,savings:2,yearly:3,categories:4};document.querySelectorAll('.nav-tab')[i[n]].classList.add('active');if(n==='yearly')renderYearly();if(n==='savings'){openCalc();renderSavingsPage();}if(n==='categories'){editingCat=null;renderCategoriesPage();}if(n==='recurring')renderRecurringPage();}
 function goPay(i){cur=i;setDateDefaults();['fixedForm','dailyForm'].forEach(id=>document.getElementById(id).classList.remove('open'));render();}
 // Month arrows keep you on the same 15th or 30th tab.
 function changeMonth(d){const m=period().m+d;if(m<0||m>11)return;const tab=period().tab==='30'?'30':'15';goPay(PAYS.findIndex(p=>p.m===m&&p.tab===tab));}
@@ -897,18 +886,17 @@ function executeClearMonth(){
 
 // INCOME
 function getMonthIncome(){return window._inc.filter(i=>payOf(i)===period().id);}
-function getEarnedIncome(){return getMonthIncome().filter(i=>!i.isCarryover);}
 function addIncome(){
   const name=document.getElementById('iName').value.trim(),amt=parseFloat(document.getElementById('iAmt').value),date=document.getElementById('iDate').value;
   if(!name||isNaN(amt)||amt<=0){toast('Enter name and amount.');return;}
   if(!validIncomeDate(date)){toast('Pick a date in 2027.');return;}
   window._inc.push({id:uid(),name,amt,date,pay:period().id,isCarryover:false});save();
   document.getElementById('iName').value='';document.getElementById('iAmt').value='';document.getElementById('iDate').value=incomeDefaultDate();
-  renderIncome();renderSummary();updateCalc();toast('Income added.');
+  renderIncome();renderSummary();toast('Income added.');
 }
-function deleteIncome(id){window._inc=window._inc.filter(i=>i.id!==id);save();renderIncome();renderSummary();updateCalc();}
+function deleteIncome(id){window._inc=window._inc.filter(i=>i.id!==id);save();renderIncome();renderSummary();}
 function openEditIncome(id){const i=window._inc.find(x=>x.id===id);if(!i)return;editingIncId=id;document.getElementById('miName').value=i.name;document.getElementById('miAmt').value=i.amt;document.getElementById('miDate').value=i.date||'';openModal('modalIncome');}
-function saveIncomeEdit(){const i=window._inc.find(x=>x.id===editingIncId);if(!i)return;const name=document.getElementById('miName').value.trim(),amt=parseFloat(document.getElementById('miAmt').value),date=document.getElementById('miDate').value;if(!name||isNaN(amt)||amt<=0){toast('Fill in all fields.');return;}if(!validIncomeDate(date)){toast('Pick a date in 2027.');return;}i.pay=payOf(i);i.name=name;i.amt=amt;i.date=date;save();renderIncome();renderSummary();updateCalc();closeModal('modalIncome');toast('Income updated.');}
+function saveIncomeEdit(){const i=window._inc.find(x=>x.id===editingIncId);if(!i)return;const name=document.getElementById('miName').value.trim(),amt=parseFloat(document.getElementById('miAmt').value),date=document.getElementById('miDate').value;if(!name||isNaN(amt)||amt<=0){toast('Fill in all fields.');return;}if(!validIncomeDate(date)){toast('Pick a date in 2027.');return;}i.pay=payOf(i);i.name=name;i.amt=amt;i.date=date;save();renderIncome();renderSummary();closeModal('modalIncome');toast('Income updated.');}
 function renderIncome(){
   const el=document.getElementById('incomeList'),pt=getMonthIncome();
   if(!pt.length){el.innerHTML='<p style="font-size:12px;color:var(--text-faint);padding:4px 0 8px;">No income on this tab yet.</p>';document.getElementById('incomeTotal').textContent='₱0.00';return;}
@@ -928,34 +916,55 @@ function autoCarryoverIncome(i){
   return true;
 }
 
-// GOALS SUMMARY — show ALL goals
-function calcTotalSavings(){return window._goals.reduce((s,g)=>{const bal=(g.transactions||[]).reduce((b,t)=>b+(t.type==='in'?t.amt:-t.amt),0);return s+Math.max(0,bal);},0);}
-function renderGoalsSummary(){
-  const el=document.getElementById('goalsSummary');
-  if(!window._goals.length){el.innerHTML='<p style="font-size:12px;color:var(--text-faint);">No goals yet.</p>';return;}
-  el.innerHTML=window._goals.map(g=>{
-    const bal=(g.transactions||[]).reduce((s,t)=>s+(t.type==='in'?t.amt:-t.amt),0);
-    const pct=Math.min(100,Math.round((bal/g.target)*100));
-    const color=pct>=100?'var(--green-text)':'var(--blue-text)';
-    // saved amount green, target amount blue
-    return'<div class="goal-summary-item"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span style="color:var(--text-muted);font-weight:500;">'+g.name+'</span><span style="font-size:11px;font-family:\'DM Mono\',monospace;"><span style="color:var(--green-text);font-weight:600;">'+fmt(bal)+'</span><span style="color:var(--text-faint);">/</span><span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span></div><div class="goal-track"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div></div>';
-  }).join('');
-  // Total savings strip
-  const total=calcTotalSavings();
-  const goalCount=window._goals.length;
-  document.getElementById('totalSavingsVal').textContent=fmt(total);
-  document.getElementById('totalSavingsSub').textContent='Across '+goalCount+' goal'+(goalCount!==1?'s':'');
+// SAVINGS FROM THE BUDGET — worked out from the entries each time and never stored twice,
+// so editing, unpaying or deleting an entry changes its goal too.
+const chainRoot=e=>e.carryoverFrom||e.id;
+const GOAL_FILLER=['saving','savings','goal','fund','for','the','my'];
+function words(v){return String(v).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);}
+// The goal picked by hand, else the one whose name is in the note. A note naming two goals matches
+// neither, unless one name contains the other ("New Laptop" beats "Laptop").
+function matchGoal(entry){
+  const picked=window._goals.find(g=>g.id===entry.goalId);if(picked)return picked;
+  const note=new Set(words(entry.note||''));
+  const found=window._goals.map(g=>{const all=words(g.name),core=all.filter(w=>!GOAL_FILLER.includes(w));return{g,need:core.length?core:all};})
+    .filter(x=>x.need.length&&x.need.every(w=>note.has(w)));
+  const best=found.filter(a=>found.every(b=>b.need.every(w=>a.need.includes(w))));
+  return best.length===1?best[0].g:null;
+}
+// Fixed expenses count once fully paid. A part payment counts when the carried-over rest is paid off.
+function budgetSavings(){
+  const settled=new Set(window._exp.filter(e=>(e.paid||0)>=e.amt).map(chainRoot));
+  const fixed=window._exp.filter(e=>e.cat==='Savings'&&payOf(e)&&e.paid>0&&settled.has(chainRoot(e))).map(e=>({kind:'fixed',entry:e,amt:e.paid}));
+  const daily=window._daily.filter(d=>d.cat==='Savings'&&payOf(d)).map(d=>({kind:'daily',entry:d,amt:d.amt}));
+  return[...fixed,...daily].map(x=>({...x,type:'in',desc:x.entry.desc,date:x.entry.date,goal:matchGoal(x.entry)}));
+}
+function goalTx(g,linked){return[...(g.transactions||[]),...linked.filter(x=>x.goal===g)];}
+function goalBalance(list){return+list.reduce((s,t)=>s+(t.type==='in'?t.amt:-t.amt),0).toFixed(2);}
+function savingsToast(entry){const g=matchGoal(entry);toast(g?'Saved to '+g.name+'.':'No goal matches the note. Pick one on the Savings tab.');}
+function assignGoal(kind,entryId,goalId){
+  const list=kind==='fixed'?window._exp:window._daily,e=list.find(x=>x.id===entryId);if(!e||!goalId)return;
+  (kind==='fixed'?list.filter(x=>chainRoot(x)===chainRoot(e)):[e]).forEach(x=>x.goalId=goalId);
+  save();renderSavingsPage();savingsToast(e);
 }
 
 // SAVINGS CALC
+let calcIdx=0;
 function updateCalc(){
-  const inc=getEarnedIncome().reduce((s,i)=>s+i.amt,0);
+  const id=PAYS[calcIdx].id;
+  const inc=window._inc.filter(i=>!i.isCarryover&&payOf(i)===id).reduce((s,i)=>s+i.amt,0);
   document.getElementById('calcIncomeVal').textContent=fmt(inc);
   const pct=Math.min(100,Math.max(0,parseFloat(document.getElementById('pSavings').value)||0));
   const result=+(inc*(pct/100)).toFixed(2);
   document.getElementById('calcResult').textContent=fmt(result);
   document.getElementById('calcBar').style.width=pct+'%';
   document.getElementById('calcNote').textContent=inc>0&&result>0?'Leaves '+fmt(inc-result)+' for expenses.':'';
+}
+// Opens on the payday you are viewing on the Budget tab.
+function openCalc(){
+  calcIdx=cur;
+  const el=document.getElementById('calcPay');
+  el.innerHTML=PAYS.map((p,i)=>'<option value="'+i+'">'+payLabel(p.id)+'</option>').join('');
+  el.value=cur;
 }
 
 // RECURRING
@@ -964,8 +973,8 @@ function openRecurringForm(id){
   document.getElementById('recurModalTitle').textContent=isEdit?'✎ Edit recurring':'🔁 New recurring expense';
   document.getElementById('recurSaveBtn').textContent=isEdit?'Save changes':'Add recurring';
   document.getElementById('recurSaveBtn').onclick=isEdit?saveEditRecurring:saveRecurring;
-  if(isEdit){const t=window._recurTemplates.find(x=>x.id===id);if(!t)return;document.getElementById('rrDesc').value=t.desc;document.getElementById('rrAmt').value=t.amt;document.getElementById('rrCat').value=t.cat;document.getElementById('rrNote').value=t.note||'';document.getElementById('rrType').value=t.type;document.getElementById('rrStart').value=t.startDate||'';document.getElementById('rrEnd').value=t.endDate||'';document.getElementById('rrDueDay').value=t.dueDay||'';if(t.type==='dayOfWeek')document.getElementById('rrDow').value=t.dow;if(t.type==='nTimes')document.getElementById('rrN').value=t.total||'';}
-  else{document.getElementById('rrDesc').value='';document.getElementById('rrAmt').value='';document.getElementById('rrNote').value='';document.getElementById('rrType').value='everyMonth';document.getElementById('rrStart').value=validDate(today())?today():FIRST_DAY;document.getElementById('rrEnd').value='';document.getElementById('rrN').value='';document.getElementById('rrDueDay').value='';}
+  if(isEdit){const t=window._recurTemplates.find(x=>x.id===id);if(!t)return;document.getElementById('rrDesc').value=t.desc;document.getElementById('rrAmt').value=t.amt;setCatOptions('rrCat','fixed',t.cat);document.getElementById('rrNote').value=t.note||'';document.getElementById('rrType').value=t.type;document.getElementById('rrStart').value=t.startDate||'';document.getElementById('rrEnd').value=t.endDate||'';document.getElementById('rrDueDay').value=t.dueDay||'';if(t.type==='dayOfWeek')document.getElementById('rrDow').value=t.dow;if(t.type==='nTimes')document.getElementById('rrN').value=t.total||'';}
+  else{fillCatSelects();document.getElementById('rrDesc').value='';document.getElementById('rrAmt').value='';document.getElementById('rrNote').value='';document.getElementById('rrType').value='everyMonth';document.getElementById('rrStart').value=validDate(today())?today():FIRST_DAY;document.getElementById('rrEnd').value='';document.getElementById('rrN').value='';document.getElementById('rrDueDay').value='';}
   updateRecurFields();openModal('modalRecur');
 }
 function updateRecurFields(){const t=document.getElementById('rrType').value;document.getElementById('rrDowField').style.display=t==='dayOfWeek'?'block':'none';document.getElementById('rrNField').style.display=t==='nTimes'?'block':'none';document.getElementById('rrDueDayField').style.display=(t==='everyMonth'||t==='nTimes')?'block':'none';}
@@ -1070,7 +1079,7 @@ function autoCarryoverExpenses(i){
     }
     // Use the original due date so the user always knows when it was first due
     const originalDate=e.originalDate||e.date;
-    window._exp.push({id:uid(),date:originalDate,originalDate,pay:id,desc:e.desc.replace(' (carried over)','')+' (carried over)',amt,cat:e.cat,note:e.note||'',paid:0,carryover:true,carryoverFrom:root,recurId:null});
+    window._exp.push({id:uid(),date:originalDate,originalDate,pay:id,desc:e.desc.replace(' (carried over)','')+' (carried over)',amt,cat:e.cat,note:e.note||'',paid:0,carryover:true,carryoverFrom:root,recurId:null,...(e.goalId&&{goalId:e.goalId})});
     changed=true;
   });
   // A payment already recorded is never thrown away, even if the original moved
@@ -1112,9 +1121,12 @@ function rememberRemoval(e){
   t.skipped=[...new Set([...(t.skipped||[]),occKey(t,e.occ||e.date)])];
 }
 function deleteFixedExpense(id){const gone=window._exp.find(e=>e.id===id);window._exp=window._exp.filter(e=>e.id!==id&&e.carryoverFrom!==id);if(gone)rememberRemoval(gone);save();render();toast('Removed.');}
-function openEditFixed(id){const e=window._exp.find(x=>x.id===id);if(!e)return;editingFixId=id;document.getElementById('mfDate').value=e.date||'';document.getElementById('mfDesc').value=e.desc;document.getElementById('mfAmt').value=e.amt;document.getElementById('mfPaid').value=e.paid||0;document.getElementById('mfCat').value=e.cat;document.getElementById('mfNote').value=e.note||'';openModal('modalFixed');}
-function saveFixedEdit(){const e=window._exp.find(x=>x.id===editingFixId);if(!e)return;const desc=document.getElementById('mfDesc').value.trim(),amt=parseFloat(document.getElementById('mfAmt').value),paid=parseFloat(document.getElementById('mfPaid').value)||0;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}const date=document.getElementById('mfDate').value;if(!validDate(date)){toast('Pick a date in 2027.');return;}if(!e.carryover){if(e.recurId&&!e.occ)e.occ=e.date;e.pay=payForDate(date);}e.date=date;e.desc=desc;e.amt=amt;e.paid=Math.min(paid,amt);e.cat=document.getElementById('mfCat').value;e.note=document.getElementById('mfNote').value.trim();save();render();closeModal('modalFixed');toast('Updated.');}
-function updatePaid(id,val){const e=window._exp.find(x=>x.id===id);if(!e)return;e.paid=Math.min(parseFloat(val)||0,e.amt);save();renderFixed();renderSummary();}
+function openEditFixed(id){const e=window._exp.find(x=>x.id===id);if(!e)return;editingFixId=id;document.getElementById('mfDate').value=e.date||'';document.getElementById('mfDesc').value=e.desc;document.getElementById('mfAmt').value=e.amt;document.getElementById('mfPaid').value=e.paid||0;setCatOptions('mfCat','fixed',e.cat);document.getElementById('mfNote').value=e.note||'';openModal('modalFixed');}
+function saveFixedEdit(){const e=window._exp.find(x=>x.id===editingFixId);if(!e)return;const desc=document.getElementById('mfDesc').value.trim(),amt=parseFloat(document.getElementById('mfAmt').value),paid=parseFloat(document.getElementById('mfPaid').value)||0;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}const date=document.getElementById('mfDate').value;if(!validDate(date)){toast('Pick a date in 2027.');return;}if(!e.carryover){if(e.recurId&&!e.occ)e.occ=e.date;e.pay=payForDate(date);}e.date=date;e.desc=desc;e.amt=amt;e.paid=Math.min(paid,amt);
+  const cat=document.getElementById('mfCat').value,note=document.getElementById('mfNote').value.trim();
+  // A new category or note applies to the carried-over copies too, so they land in the same goal.
+  if(cat!==e.cat||note!==(e.note||''))window._exp.filter(x=>chainRoot(x)===chainRoot(e)).forEach(x=>{x.cat=cat;x.note=note;delete x.goalId;});save();render();closeModal('modalFixed');toast('Updated.');}
+function updatePaid(id,val){const e=window._exp.find(x=>x.id===id);if(!e)return;e.paid=Math.min(parseFloat(val)||0,e.amt);save();renderFixed();renderSummary();if(e.cat==='Savings'&&e.paid>=e.amt)savingsToast(e);}
 function getMonthFixed(){return window._exp.filter(e=>payOf(e)===period().id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
 function renderFixed(){
   const pt=getMonthFixed(),td=today();
@@ -1159,11 +1171,11 @@ function addDailyExpense(){
   const pay=payForDate(date);
   window._daily.push({id:uid(),date,desc,amt,cat,note,pay});
   save();document.getElementById('dDesc').value='';document.getElementById('dAmt').value='';document.getElementById('dNote').value='';document.getElementById('dDate').value=defaultDate();
-  render();toast(pay===period().id?'Entry added.':'Added to the '+payLabel(pay)+' tab, going by its date.');
+  render();if(cat==='Savings')savingsToast({note});else toast(pay===period().id?'Entry added.':'Added to the '+payLabel(pay)+' tab, going by its date.');
 }
 function deleteDailyExpense(id){window._daily=window._daily.filter(d=>d.id!==id);save();render();}
-function openEditDaily(id){const d=window._daily.find(x=>x.id===id);if(!d)return;editingDailyId=id;document.getElementById('mdDate').value=d.date||'';document.getElementById('mdDesc').value=d.desc;document.getElementById('mdAmt').value=d.amt;document.getElementById('mdCat').value=d.cat;document.getElementById('mdNote').value=d.note||'';openModal('modalDaily');}
-function saveDailyEdit(){const d=window._daily.find(x=>x.id===editingDailyId);if(!d)return;const desc=document.getElementById('mdDesc').value.trim(),amt=parseFloat(document.getElementById('mdAmt').value),date=document.getElementById('mdDate').value;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}if(!validDate(date)){toast('Pick a date in 2027.');return;}d.date=date;d.pay=payForDate(date);d.desc=desc;d.amt=amt;d.cat=document.getElementById('mdCat').value;d.note=document.getElementById('mdNote').value.trim();save();render();closeModal('modalDaily');toast('Updated.');}
+function openEditDaily(id){const d=window._daily.find(x=>x.id===id);if(!d)return;editingDailyId=id;document.getElementById('mdDate').value=d.date||'';document.getElementById('mdDesc').value=d.desc;document.getElementById('mdAmt').value=d.amt;setCatOptions('mdCat','daily',d.cat);document.getElementById('mdNote').value=d.note||'';openModal('modalDaily');}
+function saveDailyEdit(){const d=window._daily.find(x=>x.id===editingDailyId);if(!d)return;const desc=document.getElementById('mdDesc').value.trim(),amt=parseFloat(document.getElementById('mdAmt').value),date=document.getElementById('mdDate').value;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}if(!validDate(date)){toast('Pick a date in 2027.');return;}d.date=date;d.pay=payForDate(date);d.desc=desc;d.amt=amt;d.cat=document.getElementById('mdCat').value;const note=document.getElementById('mdNote').value.trim();if(note!==(d.note||''))delete d.goalId;d.note=note;save();render();closeModal('modalDaily');toast('Updated.');}
 function getMonthDaily(){return window._daily.filter(d=>payOf(d)===period().id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
 function renderDaily(){
   const pt=getMonthDaily(),td=today();
@@ -1195,7 +1207,7 @@ function renderCatBreakdown(entries,type){
   if(!sorted.length){card.style.display='none';updateBreakdownGrid();return;}
   card.style.display='block';
   const max=sorted[0][1]||1;
-  rowsEl.innerHTML=sorted.map(([cat,amt])=>{const c=(cc()[cat]||'#1e1c18|#9a9790').split('|');return'<div class="cat-row-item"><span class="cat-row-label">'+cat+'</span><div class="cat-row-bar-wrap"><div class="cat-row-bar" style="width:'+Math.round((amt/max)*100)+'%;background:'+c[1]+'40;border:1px solid '+c[1]+'60;"></div></div><span class="cat-row-amt">'+fmt(amt)+'</span></div>';}).join('');
+  rowsEl.innerHTML=sorted.map(([cat,amt])=>{const c=catColor(cat).split('|');return'<div class="cat-row-item"><span class="cat-row-label">'+esc(cat)+'</span><div class="cat-row-bar-wrap"><div class="cat-row-bar" style="width:'+Math.round((amt/max)*100)+'%;background:'+c[1]+'40;border:1px solid '+c[1]+'60;"></div></div><span class="cat-row-amt">'+fmt(amt)+'</span></div>';}).join('');
   updateBreakdownGrid();
 }
 function updateBreakdownGrid(){
@@ -1225,32 +1237,76 @@ function renderSummary(){
 
 // SAVINGS PAGE
 function openAddGoalForm(){document.getElementById('agName').value='';document.getElementById('agTarget').value='';openModal('modalAddGoal');}
-function saveAddGoal(){const name=document.getElementById('agName').value.trim(),target=parseFloat(document.getElementById('agTarget').value);if(!name||isNaN(target)||target<=0){toast('Enter name and target.');return;}window._goals.push({id:uid(),name,target,transactions:[]});save();renderSavingsPage();renderGoalsSummary();closeModal('modalAddGoal');toast('Goal created.');}
+function saveAddGoal(){const name=document.getElementById('agName').value.trim(),target=parseFloat(document.getElementById('agTarget').value);if(!name||isNaN(target)||target<=0){toast('Enter name and target.');return;}window._goals.push({id:uid(),name,target,transactions:[]});save();renderSavingsPage();closeModal('modalAddGoal');toast('Goal created.');}
 function openEditGoal(id){const g=window._goals.find(x=>x.id===id);if(!g)return;editingGoalId=id;document.getElementById('mgName').value=g.name;document.getElementById('mgTarget').value=g.target;openModal('modalGoal');}
-function saveGoalEdit(){const g=window._goals.find(x=>x.id===editingGoalId);if(!g)return;const name=document.getElementById('mgName').value.trim(),target=parseFloat(document.getElementById('mgTarget').value);if(!name||isNaN(target)||target<=0){toast('Fill in all fields.');return;}g.name=name;g.target=target;save();renderSavingsPage();renderGoalsSummary();closeModal('modalGoal');toast('Goal updated.');}
-function deleteGoal(id){if(!confirm('Delete this goal and all its history?'))return;window._goals=window._goals.filter(g=>g.id!==id);save();renderSavingsPage();renderGoalsSummary();}
+function saveGoalEdit(){const g=window._goals.find(x=>x.id===editingGoalId);if(!g)return;const name=document.getElementById('mgName').value.trim(),target=parseFloat(document.getElementById('mgTarget').value);if(!name||isNaN(target)||target<=0){toast('Fill in all fields.');return;}if(name!==g.name)[...window._exp,...window._daily].filter(e=>e.cat==='Savings'&&matchGoal(e)===g).forEach(e=>e.goalId=g.id);
+  g.name=name;g.target=target;save();renderSavingsPage();closeModal('modalGoal');toast('Goal updated.');}
+function deleteGoal(id){if(!confirm('Delete this goal and its history? Entries in your Budget stay.'))return;window._goals=window._goals.filter(g=>g.id!==id);save();renderSavingsPage();}
 function addGoalTx(goalId,type){
   const desc=document.getElementById('gtDesc_'+goalId).value.trim(),amt=parseFloat(document.getElementById('gtAmt_'+goalId).value),date=document.getElementById('gtDate_'+goalId).value||(validDate(today())?today():FIRST_DAY);
   if(!desc||isNaN(amt)||amt<=0){toast('Enter description and amount.');return;}
   if(date<FIRST_DAY||date>YEAR+'-12-31'){toast('Pick a date in 2027.');return;}
   const g=window._goals.find(x=>x.id===goalId);if(!g)return;if(!g.transactions)g.transactions=[];
-  g.transactions.push({id:uid(),desc,amt,date,type});save();renderSavingsPage();renderGoalsSummary();
+  g.transactions.push({id:uid(),desc,amt,date,type});save();renderSavingsPage();
   document.getElementById('gtDesc_'+goalId).value='';document.getElementById('gtAmt_'+goalId).value='';
   toast(type==='in'?'Deposit added.':'Withdrawal recorded.');
 }
-function deleteGoalTx(gId,txId){const g=window._goals.find(x=>x.id===gId);if(!g)return;g.transactions=g.transactions.filter(t=>t.id!==txId);save();renderSavingsPage();renderGoalsSummary();}
+function deleteGoalTx(gId,txId){const g=window._goals.find(x=>x.id===gId);if(!g)return;g.transactions=g.transactions.filter(t=>t.id!==txId);save();renderSavingsPage();}
 function renderSavingsPage(){
-  const el=document.getElementById('savingsPage');
-  if(!window._goals.length){el.innerHTML='<div class="section-card"><div style="text-align:center;padding:2.5rem;color:var(--text-faint);font-size:13px;">No savings goals yet.</div></div>';return;}
-  el.innerHTML=window._goals.map(g=>{
-    if(!g.transactions)g.transactions=[];
-    const bal=g.transactions.reduce((s,t)=>s+(t.type==='in'?t.amt:-t.amt),0);
+  const el=document.getElementById('savingsPage'),linked=budgetSavings(),goals=window._goals;
+  updateCalc();
+  const total=goals.reduce((s,g)=>s+Math.max(0,goalBalance(goalTx(g,linked))),0);
+  document.getElementById('totalSavingsVal').textContent=fmt(total);
+  document.getElementById('totalSavingsSub').textContent=goals.length?'Across '+goals.length+' goal'+(goals.length!==1?'s':''):'';
+  const row=(t,extra)=>'<div class="ledger-row"><span class="ledger-desc">'+esc(t.desc)+(t.kind?'<span class="ledger-src">from Budget</span>':'')+'</span><span class="ledger-date">'+fmtD(t.date)+'</span><span class="ledger-amt '+(t.type==='in'?'ledger-in':'ledger-out')+'">'+(t.type==='in'?'+':'−')+fmt(t.amt)+'</span>'+extra+'</div>';
+  const loose=linked.filter(x=>!x.goal);
+  const unmatched=!loose.length?'':'<div class="section-card" style="margin-bottom:1rem;border-color:var(--amber-dim);"><div class="section-head"><div class="section-head-left"><span class="section-title">Savings without a goal</span><span class="section-subtitle">The note did not name one goal'+(goals.length?'. Pick it here.':'. Create a goal first.')+'</span></div></div><div style="padding:.5rem 1.25rem 1rem;">'+loose.map(x=>row(x,goals.length?'<select class="pick-goal" aria-label="Goal" onchange="assignGoal(\''+x.kind+'\',\''+x.entry.id+'\',this.value)"><option value="">Pick goal…</option>'+goals.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')+'</select>':'')).join('')+'</div></div>';
+  if(!goals.length){el.innerHTML=unmatched+'<div class="section-card"><div style="text-align:center;padding:2.5rem;color:var(--text-faint);font-size:13px;">No savings goals yet.</div></div>';return;}
+  el.innerHTML=unmatched+goals.map(g=>{
+    const tx=goalTx(g,linked),bal=goalBalance(tx);
     const pct=Math.min(100,Math.round((bal/g.target)*100));
     const color=pct>=100?'var(--green-text)':'var(--blue-text)';
-    const txRows=g.transactions.length?[...g.transactions].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>'<div class="ledger-row"><span class="ledger-desc">'+t.desc+'</span><span class="ledger-date">'+fmtD(t.date)+'</span><span class="ledger-amt '+(t.type==='in'?'ledger-in':'ledger-out')+'">'+(t.type==='in'?'+':'−')+fmt(t.amt)+'</span><button class="btn-icon del" onclick="deleteGoalTx(\''+g.id+'\',\''+t.id+'\')" style="margin-left:4px;">×</button></div>').join(''):'<div style="font-size:12px;color:var(--text-faint);padding:6px 0;">No transactions yet.</div>';
+    const txRows=tx.length?tx.sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t,t.kind?'<span style="width:28px;"></span>':'<button class="btn-icon del" onclick="deleteGoalTx(\''+g.id+'\',\''+t.id+'\')" style="margin-left:4px;">×</button>')).join(''):'<div style="font-size:12px;color:var(--text-faint);padding:6px 0;">No transactions yet.</div>';
     // saved green, target blue
-    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+g.name+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span></span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div><div class="goal-track" style="height:6px;border:1px solid var(--border);margin-bottom:.9rem;"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div><div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" min="'+FIRST_DAY+'" max="'+YEAR+'-12-31" value="'+(validDate(today())?today():FIRST_DAY)+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
+    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+esc(g.name)+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span></span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div><div class="goal-track" style="height:6px;border:1px solid var(--border);margin-bottom:.9rem;"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div><div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" min="'+FIRST_DAY+'" max="'+YEAR+'-12-31" value="'+(validDate(today())?today():FIRST_DAY)+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
   }).join('');
+}
+
+// CATEGORIES
+let editingCat=null;
+const CAT_LISTS={fixed:'Fixed & scheduled',daily:'Daily & unplanned'};
+function catEntries(kind){return kind==='fixed'?[...window._exp,...window._recurTemplates]:window._daily;}
+function renderCategoriesPage(){
+  document.getElementById('catsPage').innerHTML=Object.entries(CAT_LISTS).map(([kind,title])=>{
+    const rows=window._cats[kind].map((c,i)=>{
+      if(editingCat&&editingCat.kind===kind&&editingCat.name===c)return'<div class="cat-edit-row"><input class="mini-input" id="catRename" maxlength="30" value="'+esc(c)+'" onkeydown="if(event.key===\'Enter\')renameCat()"><button class="mini-btn" onclick="renameCat()">Save</button><button class="btn-sm" onclick="editCat()">Cancel</button></div>';
+      const used=(kind==='fixed'?window._exp:window._daily).filter(e=>e.cat===c).length;
+      const actions=c==='Savings'?'<span title="Feeds your savings goals, so it cannot be changed">🔒</span>':'<button class="btn-icon edit" onclick="editCat(\''+kind+'\','+i+')" title="Rename">✎</button><button class="btn-icon del" onclick="deleteCat(\''+kind+'\','+i+')" title="Delete">×</button>';
+      return'<div class="cat-edit-row">'+ctag(c)+'<span class="cat-used">'+(used?used+' entr'+(used===1?'y':'ies'):'')+'</span>'+actions+'</div>';
+    }).join('');
+    return'<div class="section-card"><div class="section-head"><span class="section-title">'+title+'</span></div><div style="padding:.5rem 1.25rem 1rem;">'+rows+'<div class="mini-row" style="margin-top:10px;"><input class="mini-input" id="catNew_'+kind+'" maxlength="30" placeholder="New category" onkeydown="if(event.key===\'Enter\')addCat(\''+kind+'\')"><button class="mini-btn" onclick="addCat(\''+kind+'\')">+ Add</button></div></div></div>';
+  }).join('');
+}
+function catNameOk(kind,name,old){
+  if(!name){toast('Enter a name.');return false;}
+  if(window._cats[kind].some(c=>c!==old&&c.toLowerCase()===name.toLowerCase())){toast('That category already exists.');return false;}
+  return true;
+}
+function catsChanged(msg){editingCat=null;save();render();renderCategoriesPage();toast(msg);}
+function addCat(kind){const name=document.getElementById('catNew_'+kind).value.trim();if(!catNameOk(kind,name))return;window._cats[kind].push(name);catsChanged('Category added.');}
+function editCat(kind,i){editingCat=kind?{kind,name:window._cats[kind][i]}:null;renderCategoriesPage();if(kind)document.getElementById('catRename').focus();}
+function renameCat(){
+  if(!editingCat)return;
+  const{kind,name:old}=editingCat,name=document.getElementById('catRename').value.trim();
+  if(!catNameOk(kind,name,old))return;
+  window._cats[kind]=window._cats[kind].map(c=>c===old?name:c);
+  catEntries(kind).forEach(e=>{if(e.cat===old)e.cat=name;});
+  catsChanged('Category renamed.');
+}
+function deleteCat(kind,i){
+  const name=window._cats[kind][i];
+  if(!confirm('Remove "'+name+'" from the choices? Existing entries and recurring expenses keep it.'))return;
+  window._cats[kind].splice(i,1);catsChanged('Category removed.');
 }
 
 // YEARLY
@@ -1294,7 +1350,7 @@ function exportCSV(){
 }
 // BACKUP AND RESTORE — one JSON file holding everything the tracker stores
 const BACKUP_LISTS=['incomes','expenses','daily','goals','recurTemplates'];
-function allData(){return{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates};}
+function allData(){return{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates,categories:window._cats};}
 function downloadBackup(name='budget_backup'){
   const url=URL.createObjectURL(new Blob([JSON.stringify(allData(),null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download=name+'_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -1316,7 +1372,10 @@ function readBackup(text){
     &&rows(d.daily,r=>isText(r.desc)&&isNum(r.amt))
     &&rows(d.goals,g=>isText(g.name)&&isNum(g.target)&&(g.transactions===undefined||rows(g.transactions,t=>isNum(t.amt)&&isText(t.date))))
     &&rows(d.recurTemplates,r=>isText(r.desc)&&isNum(r.amt));
-  return ok?{incomes:d.incomes,expenses:d.expenses,daily:d.daily,goals:d.goals,notes:d.notes,recurTemplates:d.recurTemplates}:null;
+  // Backups made before categories could be edited have none; the current lists then stay.
+  const c=d.categories;
+  if(c!==undefined&&!(isObj(c)&&['fixed','daily'].every(k=>Array.isArray(c[k])&&c[k].every(isText))))return null;
+  return ok?{...(c&&{categories:c}),incomes:d.incomes,expenses:d.expenses,daily:d.daily,goals:d.goals,notes:d.notes,recurTemplates:d.recurTemplates}:null;
 }
 let pendingRestore=null;
 async function chooseRestoreFile(input){
@@ -1342,9 +1401,8 @@ async function restoreBackup(){
   btn.disabled=false;cancel.disabled=false;
 }
 function refreshAll(){
-  document.getElementById('totalSavingsVal').textContent=fmt(0);document.getElementById('totalSavingsSub').textContent='';
   document.getElementById('backupBanner').style.display='none';
-  render();renderRecurringPage();renderSavingsPage();
+  render();renderRecurringPage();openCalc();renderSavingsPage();renderCategoriesPage();
 }
 // ERASE EVERYTHING
 function openEraseAll(){document.getElementById('eaConfirm').value='';document.getElementById('eaBtn').disabled=true;openModal('modalEraseAll');}
@@ -1361,8 +1419,8 @@ async function eraseAll(){
 function checkBackupReminder(){if(!window._lastExport||Math.floor((Date.now()-window._lastExport)/864e5)>=14)document.getElementById('backupBanner').style.display='flex';}
 
 function render(){
-  renderPayNav();rollForward();
-  renderIncome();renderFixed();renderDaily();renderSummary();renderGoalsSummary();updateCalc();loadPeriodNotes();
+  renderPayNav();rollForward();fillCatSelects();
+  renderIncome();renderFixed();renderDaily();renderSummary();loadPeriodNotes();
 }
 
 window._appInit=function(){
