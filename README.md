@@ -8,7 +8,7 @@ In the [Firebase console](https://console.firebase.google.com/project/my-budget-
 
 1. **Turn on Google sign-in.** Authentication → Get started (first time only) → Sign-in method → Google → Enable → pick a support email → Save.
 2. **Allow your website.** Authentication → Settings → Authorized domains → Add domain → `renn-central.github.io`.
-3. **Back up.** Open the tracker and use Export CSV for the months you care about.
+3. **Back up.** Open the current tracker and use Export CSV for the months you care about. (Back up and Restore arrive with the new page.)
 4. **Publish the new page** by merging the change into `main`. Wait a few minutes for GitHub Pages, open the site and sign in.
 5. **Copy your user ID.** Authentication → Users → User UID next to your email.
 6. **Lock the database.** Firestore Database → Rules. Copy the current rules somewhere first. Replace them with the contents of `firestore.rules`, put your user ID in place of `PASTE_YOUR_USER_ID_HERE`, and Publish.
@@ -20,4 +20,12 @@ The sign-in needs the page to be opened from the website, not as a file on your 
 
 ## Starting over
 
-"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal and recurring expense. The app cannot load a backup back in. Close the tracker on other devices and tabs first.
+"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal and recurring expense. Close the tracker on other devices and tabs first.
+
+## Backup and restore
+
+- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all months, income, expenses, daily spending, notes, savings goals and recurring setups.
+- **Restore from backup…** loads such a file. It shows what is in the tracker now next to what is in the file, and asks before replacing. It replaces everything; it does not combine. A copy of the current data downloads first.
+- **Export this month (CSV)** is for opening in a spreadsheet. It cannot be restored.
+
+Keep backup files private: they hold your whole budget. Do not add them to this repository, which is public.

@@ -325,8 +325,8 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <button class="btn" id="switchBtn" hidden>Sign out</button>
 </div>
 <div class="backup-banner" id="backupBanner" style="display:none;">
-  <span>⏰ It's been a while since your last export. Consider backing up.</span>
-  <div class="bbn-actions"><button onclick="exportCSV()">Export now</button><button class="close-banner" onclick="dismissBanner()">×</button></div>
+  <span>⏰ It's been a while since your last backup. Consider backing up.</span>
+  <div class="bbn-actions"><button onclick="backupAll()">Back up now</button><button class="close-banner" onclick="dismissBanner()">×</button></div>
 </div>
 <header class="app-header">
   <h1>Budget Tracker <span class="sub">/ Personal</span></h1>
@@ -336,7 +336,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
       <span id="themeLabel">🌙</span>
       <div class="toggle-track" id="toggleTrack"><div class="toggle-thumb"></div></div>
     </div>
-    <button class="btn-sm" onclick="exportCSV()">Export CSV</button>
+    <button class="btn-sm" onclick="backupAll()">Back up</button>
     <button class="btn-sm" id="signOutBtn">Sign out</button>
   </div>
 </header>
@@ -543,7 +543,11 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <div style="padding:.9rem 1.25rem;"><textarea class="notes-textarea" id="periodNotes" placeholder="e.g. Short on cash, waiting for paycheck, holiday expenses…" oninput="savePeriodNotes()"></textarea></div>
   </div>
 
-  <div style="text-align:center;margin-top:2rem;">
+  <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:2rem;">
+    <button class="btn-sm" onclick="backupAll()">Back up everything</button>
+    <button class="btn-sm" onclick="document.getElementById('restoreFile').click()">Restore from backup…</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" onchange="chooseRestoreFile(this)" hidden>
+    <button class="btn-sm" onclick="exportCSV()">Export this month (CSV)</button>
     <button class="btn-sm" style="color:var(--red-text);border-color:var(--red-dim);" onclick="openEraseAll()">Erase everything…</button>
   </div>
 </div>
@@ -718,9 +722,21 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
 <div class="modal-overlay hidden" id="modalEraseAll"><div class="modal">
   <div class="modal-title">Erase everything</div>
-  <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">This removes every month, savings goal and recurring expense, leaving a blank tracker. A backup file downloads first. The app cannot load a backup back in.<br><br>Close the tracker on your other devices and tabs first, or they can save the old data again.</div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">This removes every month, savings goal and recurring expense, leaving a blank tracker. A backup file downloads first. You can load it again with "Restore from backup".<br><br>Close the tracker on your other devices and tabs first, or they can save the old data again.</div>
   <div class="fg"><label>Type ERASE to confirm</label><input type="text" id="eaConfirm" autocomplete="off" oninput="document.getElementById('eaBtn').disabled=this.value.trim().toUpperCase()!=='ERASE'"></div>
   <div class="modal-actions"><button class="btn" id="eaCancel" onclick="closeModal('modalEraseAll')">Cancel</button><button class="btn btn-danger" id="eaBtn" onclick="eraseAll()" disabled>Back up and erase</button></div>
+</div></div>
+
+<div class="modal-overlay hidden" id="modalRestore"><div class="modal">
+  <div class="modal-title">Restore from backup</div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:.75rem;word-break:break-word;">File: <strong id="rsFile"></strong></div>
+  <table style="margin-bottom:.75rem;">
+    <thead><tr><th></th><th class="text-right">Now</th><th class="text-right">In backup</th></tr></thead>
+    <tbody id="rsCounts"></tbody>
+  </table>
+  <div style="font-size:12px;color:var(--red-text);background:var(--red-bg);padding:8px 12px;border-radius:7px;">⚠ Everything in the tracker now is replaced by the backup, not combined with it. A copy of what you have now downloads first.</div>
+  <div style="font-size:12px;color:var(--text-muted);margin-top:.75rem;">Only restore files you saved from this tracker. Close the tracker on your other devices and tabs first.</div>
+  <div class="modal-actions"><button class="btn" id="rsCancel" onclick="closeModal('modalRestore')">Cancel</button><button class="btn btn-danger" id="rsBtn" onclick="restoreBackup()">Replace my data</button></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -787,13 +803,13 @@ onAuthStateChanged(auth,user=>{
   uid=next;load();
 });
 
-// Clears the stored data first; memory is cleared only once that succeeded.
-window._eraseCloud=async()=>{
+// Replaces the stored data first; memory changes only once that succeeded.
+window._replaceCloud=async data=>{
   if(!loaded)throw new Error('not loaded');
-  const blank={incomes:[],expenses:[],daily:[],goals:[],notes:{},lastExport:Date.now(),recurTemplates:[]};
+  const next={incomes:data.incomes,expenses:data.expenses,daily:data.daily,goals:data.goals,notes:data.notes,lastExport:Date.now(),recurTemplates:data.recurTemplates};
   window._setSyncing();
-  try{await setDoc(window._docRef,blank);}catch(e){window._setSyncError();throw e;}
-  window._inc=blank.incomes;window._exp=blank.expenses;window._daily=blank.daily;window._goals=blank.goals;window._notes=blank.notes;window._lastExport=blank.lastExport;window._recurTemplates=blank.recurTemplates;
+  try{await setDoc(window._docRef,next);}catch(e){window._setSyncError();throw e;}
+  window._inc=next.incomes;window._exp=next.expenses;window._daily=next.daily;window._goals=next.goals;window._notes=next.notes;window._lastExport=next.lastExport;window._recurTemplates=next.recurTemplates;
   window._setSynced();
 };
 window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
@@ -1231,24 +1247,71 @@ function exportCSV(){
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='budget_'+MONTHS[curMonth]+'_'+curYear+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
-  window._lastExport=Date.now();save();document.getElementById('backupBanner').style.display='none';toast('CSV exported!');
+  toast('CSV exported!');
+}
+// BACKUP AND RESTORE — one JSON file holding everything the tracker stores
+const BACKUP_LISTS=['incomes','expenses','daily','goals','recurTemplates'];
+function allData(){return{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates};}
+function downloadBackup(name='budget_backup'){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(allData(),null,2)],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download=name+'_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function backupAll(){
+  downloadBackup();
+  window._lastExport=Date.now();save();document.getElementById('backupBanner').style.display='none';toast('Backup downloaded.');
+}
+// Returns the data in a backup file, or null if the file is not a complete, usable backup.
+function readBackup(text){
+  let d;try{d=JSON.parse(text);}catch(e){return null;}
+  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  const isId=v=>typeof v==='string'&&/^[\w.-]+$/.test(v); // ids are placed inside button handlers
+  const isText=v=>typeof v==='string',isNum=v=>Number.isFinite(v);
+  const rows=(list,ok)=>Array.isArray(list)&&list.every(r=>isObj(r)&&isId(r.id)&&ok(r));
+  if(!isObj(d)||!isObj(d.notes)||!Object.values(d.notes).every(isText))return null;
+  const ok=rows(d.incomes,r=>isText(r.name)&&isNum(r.amt))
+    &&rows(d.expenses,r=>isText(r.desc)&&isNum(r.amt))
+    &&rows(d.daily,r=>isText(r.desc)&&isNum(r.amt))
+    &&rows(d.goals,g=>isText(g.name)&&isNum(g.target)&&(g.transactions===undefined||rows(g.transactions,t=>isNum(t.amt)&&isText(t.date))))
+    &&rows(d.recurTemplates,r=>isText(r.desc)&&isNum(r.amt));
+  return ok?{incomes:d.incomes,expenses:d.expenses,daily:d.daily,goals:d.goals,notes:d.notes,recurTemplates:d.recurTemplates}:null;
+}
+let pendingRestore=null;
+async function chooseRestoreFile(input){
+  const file=input.files[0];input.value=''; // so the same file can be picked again
+  if(!file)return;
+  let data=null;try{data=readBackup(await file.text());}catch(e){console.error(e);}
+  if(!data){toast('Not a backup file. Nothing was changed.');return;}
+  pendingRestore=data;
+  const labels={incomes:'Income entries',expenses:'Fixed expenses',daily:'Daily entries',goals:'Savings goals',recurTemplates:'Recurring setups',notes:'Monthly notes'};
+  const count=(d,k)=>k==='notes'?Object.values(d.notes).filter(Boolean).length:d[k].length;
+  document.getElementById('rsFile').textContent=file.name;
+  document.getElementById('rsCounts').innerHTML=[...BACKUP_LISTS,'notes'].map(k=>'<tr><td>'+labels[k]+'</td><td class="text-right mono">'+count(allData(),k)+'</td><td class="text-right mono">'+count(data,k)+'</td></tr>').join('');
+  openModal('modalRestore');
+}
+async function restoreBackup(){
+  const btn=document.getElementById('rsBtn'),cancel=document.getElementById('rsCancel');
+  btn.disabled=true;cancel.disabled=true;
+  if(BACKUP_LISTS.some(k=>allData()[k].length)||Object.values(window._notes).some(Boolean))downloadBackup('budget_before_restore');
+  try{
+    await window._replaceCloud(pendingRestore);
+    pendingRestore=null;closeModal('modalRestore');refreshAll();toast('Backup restored.');
+  }catch(e){console.error(e);toast('Could not restore. Your data is unchanged.');}
+  btn.disabled=false;cancel.disabled=false;
+}
+function refreshAll(){
+  document.getElementById('totalSavingsVal').textContent=fmt(0);document.getElementById('totalSavingsSub').textContent='';
+  document.getElementById('backupBanner').style.display='none';
+  render();renderRecurringPage();renderSavingsPage();
 }
 // ERASE EVERYTHING
 function openEraseAll(){document.getElementById('eaConfirm').value='';document.getElementById('eaBtn').disabled=true;openModal('modalEraseAll');}
-function downloadBackup(){
-  const data={incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates};
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
-  a.href=url;a.download='budget_backup_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-}
 async function eraseAll(){
   const btn=document.getElementById('eaBtn'),cancel=document.getElementById('eaCancel');
   btn.disabled=true;cancel.disabled=true;
   downloadBackup();
   try{
-    await window._eraseCloud();
-    closeModal('modalEraseAll');render();renderRecurringPage();renderSavingsPage();
-    document.getElementById('totalSavingsVal').textContent=fmt(0);document.getElementById('totalSavingsSub').textContent='';
-    toast('Everything erased.');
+    await window._replaceCloud({incomes:[],expenses:[],daily:[],goals:[],notes:{},recurTemplates:[]});
+    closeModal('modalEraseAll');refreshAll();toast('Everything erased.');
   }catch(e){console.error(e);btn.disabled=false;toast('Could not erase. Your data is unchanged.');}
   cancel.disabled=false;
 }
