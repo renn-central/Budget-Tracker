@@ -78,10 +78,15 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .page{display:none;max-width:1140px;margin:0 auto;padding:1.25rem 1.25rem 4rem;}
 .page.active{display:block;}
 
-.month-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px;}
+.month-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:10px;}
 .month-nav{display:flex;align-items:center;gap:8px;}
 .mnav-btn{width:32px;height:32px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);cursor:pointer;color:var(--text-muted);font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
-.mnav-btn:hover{background:var(--surface2);color:var(--text);}
+.mnav-btn:hover:not(:disabled){background:var(--surface2);color:var(--text);}
+.mnav-btn:disabled{opacity:.3;cursor:default;}
+.pay-tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border-strong);border-radius:9px;padding:3px;margin-bottom:.4rem;}
+.pay-tab{flex:1;padding:8px 10px;font-size:13px;font-weight:600;font-family:inherit;border:none;border-radius:7px;background:transparent;color:var(--text-muted);cursor:pointer;white-space:nowrap;}
+.pay-tab.active{background:var(--surface);color:var(--green-text);box-shadow:var(--shadow);}
+.pay-range{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:1.25rem;}
 .mnav-label{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;min-width:150px;text-align:center;}
 
 /* CARD TITLE — bolder + slightly bigger */
@@ -351,12 +356,14 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 <div class="page active" id="page-main">
   <div class="month-bar">
     <div class="month-nav">
-      <button class="mnav-btn" onclick="changeMonth(-1)">&#8249;</button>
+      <button class="mnav-btn" id="prevMonthBtn" aria-label="Previous month" onclick="changeMonth(-1)">&#8249;</button>
       <span class="mnav-label" id="mnLabel">—</span>
-      <button class="mnav-btn" onclick="changeMonth(1)">&#8250;</button>
+      <button class="mnav-btn" id="nextMonthBtn" aria-label="Next month" onclick="changeMonth(1)">&#8250;</button>
     </div>
-    <button class="btn-sm" style="color:var(--red-text);border-color:var(--red-dim);" onclick="confirmClearMonth()">🗑 Clear month</button>
+    <button class="btn-sm" style="color:var(--red-text);border-color:var(--red-dim);" onclick="confirmClearMonth()">🗑 Clear this tab</button>
   </div>
+  <div class="pay-tabs" id="payTabs"></div>
+  <div class="pay-range" id="payRange"></div>
 
   <div class="summary-grid">
     <div class="s-card">
@@ -370,7 +377,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
           <input class="mini-input" type="number" id="iAmt" placeholder="₱" style="max-width:80px;" min="0" step="0.01">
         </div>
         <div class="mini-row">
-          <input class="mini-input" type="date" id="iDate" style="max-width:160px;">
+          <input class="mini-input" type="date" id="iDate" min="2026-12-30" max="2027-12-31" style="max-width:160px;">
           <button class="mini-btn" onclick="addIncome()">+ Add</button>
         </div>
       </div>
@@ -449,7 +456,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     </div>
     <div class="inline-form" id="fixedForm">
       <div class="form-grid" style="grid-template-columns:110px 1fr 100px 150px 1fr;">
-        <div class="fg"><label>Due date</label><input type="date" id="fDate"></div>
+        <div class="fg"><label>Due date</label><input type="date" id="fDate" min="2027-01-01" max="2028-01-14"></div>
         <div class="fg"><label>Description</label><input type="text" id="fDesc" placeholder="e.g. Cebu Rental"></div>
         <div class="fg"><label>Amount (₱)</label><input type="number" id="fAmt" placeholder="0.00" min="0" step="0.01"></div>
         <div class="fg"><label>Category</label><select id="fCat">
@@ -490,7 +497,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     </div>
     <div class="inline-form" id="dailyForm">
       <div class="form-grid" style="grid-template-columns:110px 1fr 100px 150px 1fr;">
-        <div class="fg"><label>Date</label><input type="date" id="dDate"></div>
+        <div class="fg"><label>Date</label><input type="date" id="dDate" min="2027-01-01" max="2028-01-14"></div>
         <div class="fg"><label>Description</label><input type="text" id="dDesc" placeholder="e.g. Food delivery"></div>
         <div class="fg"><label>Amount (₱)</label><input type="number" id="dAmt" placeholder="0.00" min="0" step="0.01"></div>
         <div class="fg"><label>Category</label><select id="dCat">
@@ -504,7 +511,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
       <div class="form-actions"><button class="btn" onclick="toggleForm('dailyForm')">Cancel</button><button class="btn btn-filled" onclick="addDailyExpense()">Add entry</button></div>
     </div>
     <div class="daily-strip">
-      <div class="ds-item"><span class="ds-label">Month total</span><span class="ds-val" id="dsPeriodTotal">₱0.00</span></div>
+      <div class="ds-item"><span class="ds-label">This payday</span><span class="ds-val" id="dsPeriodTotal">₱0.00</span></div>
       <div class="ds-item"><span class="ds-label">Today</span><span class="ds-val" id="dsToday">₱0.00</span></div>
       <div class="ds-item"><span class="ds-label">Entries</span><span class="ds-val" id="dsCount">0</span></div>
     </div>
@@ -539,7 +546,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
   <!-- Monthly notes -->
   <div class="section-card">
-    <div class="section-head"><span class="section-title">📝 Monthly Notes</span><span class="section-subtitle">Jot down anything about this month</span></div>
+    <div class="section-head"><span class="section-title">📝 Notes</span><span class="section-subtitle">Jot down anything about this payday</span></div>
     <div style="padding:.9rem 1.25rem;"><textarea class="notes-textarea" id="periodNotes" placeholder="e.g. Short on cash, waiting for paycheck, holiday expenses…" oninput="savePeriodNotes()"></textarea></div>
   </div>
 
@@ -547,7 +554,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <button class="btn-sm" onclick="backupAll()">Back up everything</button>
     <button class="btn-sm" onclick="document.getElementById('restoreFile').click()">Restore from backup…</button>
     <input type="file" id="restoreFile" accept=".json,application/json" onchange="chooseRestoreFile(this)" hidden>
-    <button class="btn-sm" onclick="exportCSV()">Export this month (CSV)</button>
+    <button class="btn-sm" onclick="exportCSV()">Export this tab (CSV)</button>
     <button class="btn-sm" style="color:var(--red-text);border-color:var(--red-dim);" onclick="openEraseAll()">Erase everything…</button>
   </div>
 </div>
@@ -572,11 +579,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
 <!-- ══ YEARLY ══ -->
 <div class="page" id="page-yearly">
-  <div class="year-nav">
-    <button class="year-nav-btn" onclick="changeYear(-1)">&#8249;</button>
-    <span class="year-label" id="yearLabel">2025</span>
-    <button class="year-nav-btn" onclick="changeYear(1)">&#8250;</button>
-  </div>
+  <div class="year-nav"><span class="year-label">2027</span></div>
   <div class="year-summary">
     <div class="ys-card"><div class="ys-label">Total income</div><div class="ys-val" id="ysIncome" style="color:var(--green-text);">₱0</div></div>
     <div class="ys-card"><div class="ys-label">Total expenses</div><div class="ys-val" id="ysExpense" style="color:var(--red-text);">₱0</div></div>
@@ -610,7 +613,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="modal-form-grid">
     <div class="fg"><label>Source name</label><input type="text" id="miName"></div>
     <div class="fg"><label>Amount (₱)</label><input type="number" id="miAmt" min="0" step="0.01"></div>
-    <div class="fg"><label>Date received</label><input type="date" id="miDate"></div>
+    <div class="fg"><label>Date received</label><input type="date" id="miDate" min="2026-12-30" max="2027-12-31"></div>
   </div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalIncome')">Cancel</button><button class="btn btn-filled" onclick="saveIncomeEdit()">Save</button></div>
 </div></div>
@@ -618,7 +621,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 <div class="modal-overlay hidden" id="modalFixed"><div class="modal">
   <div class="modal-title">Edit expense</div>
   <div class="modal-form-grid">
-    <div class="fg"><label>Due date</label><input type="date" id="mfDate"></div>
+    <div class="fg"><label>Due date</label><input type="date" id="mfDate" min="2027-01-01" max="2028-01-14"></div>
     <div class="fg"><label>Description</label><input type="text" id="mfDesc"></div>
     <div class="fg"><label>Amount (₱)</label><input type="number" id="mfAmt" min="0" step="0.01"></div>
     <div class="fg"><label>Amount paid (₱)</label><input type="number" id="mfPaid" min="0" step="0.01"></div>
@@ -636,7 +639,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 <div class="modal-overlay hidden" id="modalDaily"><div class="modal">
   <div class="modal-title">Edit daily entry</div>
   <div class="modal-form-grid">
-    <div class="fg"><label>Date</label><input type="date" id="mdDate"></div>
+    <div class="fg"><label>Date</label><input type="date" id="mdDate" min="2027-01-01" max="2028-01-14"></div>
     <div class="fg"><label>Description</label><input type="text" id="mdDesc"></div>
     <div class="fg"><label>Amount (₱)</label><input type="number" id="mdAmt" min="0" step="0.01"></div>
     <div class="fg"><label>Category</label><select id="mdCat">
@@ -690,9 +693,9 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
       <option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
     </select></div>
     <div class="fg" id="rrNField" style="display:none;"><label>Number of months</label><input type="number" id="rrN" placeholder="e.g. 6" min="1"></div>
-    <div class="fg" id="rrDueDayField" style="display:none;"><label>Due day of month (1–28)</label><input type="number" id="rrDueDay" placeholder="e.g. 15" min="1" max="28"></div>
-    <div class="fg"><label>Start date</label><input type="date" id="rrStart"></div>
-    <div class="fg"><label>End date (optional)</label><input type="date" id="rrEnd"></div>
+    <div class="fg" id="rrDueDayField" style="display:none;"><label>Due day of month (decides which payday covers it)</label><input type="number" id="rrDueDay" placeholder="e.g. 5" min="1" max="31"></div>
+    <div class="fg"><label>Start date</label><input type="date" id="rrStart" min="2027-01-01" max="2028-01-14"></div>
+    <div class="fg"><label>End date (optional)</label><input type="date" id="rrEnd" min="2027-01-01" max="2028-01-14"></div>
   </div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalRecur')">Cancel</button><button class="btn btn-filled" id="recurSaveBtn" onclick="saveRecurring()">Add recurring</button></div>
 </div></div>
@@ -701,20 +704,20 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="modal-title">⏹ Stop recurring expense</div>
   <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Past entries will remain. This stops future auto-population.</div>
   <div class="fg"><label>When to stop</label><select id="srMode">
-    <option value="next">From next month onwards (keep this month)</option>
-    <option value="now">Remove this month's entries and stop</option>
+    <option value="next">After this payday (keep this tab)</option>
+    <option value="now">Remove it from this tab too</option>
   </select></div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalStopRecur')">Cancel</button><button class="btn btn-danger" onclick="confirmStopRecur()">Stop recurring</button></div>
 </div></div>
 
 <div class="modal-overlay hidden" id="modalClearMonth"><div class="modal">
-  <div class="modal-title">🗑 Clear month data</div>
+  <div class="modal-title">🗑 Clear this tab</div>
   <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;" id="clearMonthLabel"></div>
   <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:1rem;">
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="clearIncome" checked> Income entries</label>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="clearFixed" checked> Fixed expenses</label>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="clearDaily" checked> Daily spending</label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="clearNotes"> Monthly notes</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="clearNotes"> Notes</label>
   </div>
   <div style="font-size:12px;color:var(--red-text);background:var(--red-bg);padding:8px 12px;border-radius:7px;">⚠ This cannot be undone.</div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalClearMonth')">Cancel</button><button class="btn btn-danger" onclick="executeClearMonth()">Clear selected data</button></div>
@@ -825,15 +828,27 @@ function ctag(cat){const c=(cc()[cat]||'#1e1c18|#9a9790').split('|');return'<spa
 function fmt(n){return'₱'+Math.abs(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fmtS(n){return(n<0?'−':'')+fmt(n);}
 function fmtD(d){if(!d)return'—';const dt=new Date(d+'T00:00:00');return MONTHS[dt.getMonth()].slice(0,3)+' '+dt.getDate();}
-function today(){return new Date().toISOString().slice(0,10);}
+function pad(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){return ymd(new Date());}
 function uid(){return Date.now()+'_'+Math.random().toString(36).slice(2,7);}
-function mOfDate(ds){const d=new Date(ds+'T00:00:00');return{month:d.getMonth(),year:d.getFullYear()};}
-function isCurrentOrFutureMonth(m,y){const n=new Date();return y>n.getFullYear()||(y===n.getFullYear()&&m>=n.getMonth());}
-function monthStart(m,y){return y+'-'+(String(m+1).padStart(2,'0'))+'-01';}
-function monthEnd(m,y){return y+'-'+(String(m+1).padStart(2,'0'))+'-'+(String(new Date(y,m+1,0).getDate()).padStart(2,'0'));}
 
+// PAY PERIODS — 2027 only. Each period runs from one payday to the day before the next.
+// Paydays are the 15th and 30th (28th in February). The Dec 30, 2026 salary covers Jan 1–14;
+// that payday is the only thing from 2026.
+const YEAR=2027,FIRST_DAY='2027-01-01',FIRST_PAY='2026-12-30',LAST_DAY='2028-01-14';
+const PAYS=[{id:FIRST_DAY,m:0,tab:'start'}];
+for(let m=0;m<12;m++){PAYS.push({id:YEAR+'-'+pad(m+1)+'-15',m,tab:'15'});PAYS.push({id:YEAR+'-'+pad(m+1)+'-'+(m===1?28:30),m,tab:'30'});}
+PAYS.forEach((p,i)=>{const n=PAYS[i+1];if(!n){p.end=LAST_DAY;return;}const d=new Date(n.id+'T00:00:00');d.setDate(d.getDate()-1);p.end=ymd(d);});
+function validDate(ds){return!!ds&&ds>=FIRST_DAY&&ds<=LAST_DAY;}
+function payForDate(ds){return validDate(ds)?PAYS.findLast(p=>p.id<=ds).id:null;}
+// Which payday an entry belongs to. Entries saved before pay periods existed go by their date.
+function payOf(e){return e.pay||(e.carryover||e.isCarryover?null:payForDate(e.date));}
+function payLabel(id){const p=PAYS.find(x=>x.id===id);return p.tab==='start'?'Dec 30 pay':fmtD(id);}
+// Index of the latest payday reached: -1 before 2027.
+function todayIdx(){const t=today();return PAYS.findLastIndex(p=>p.id<=t);}
 window._inc=[];window._exp=[];window._daily=[];window._goals=[];window._notes={};window._lastExport=0;window._recurTemplates=[];
-let curMonth=new Date().getMonth(),curYear=new Date().getFullYear(),curViewYear=new Date().getFullYear();
+let cur=Math.max(0,todayIdx()); // index into PAYS
 let editingIncId=null,editingFixId=null,editingDailyId=null,editingGoalId=null,editingRecurId=null,stoppingRecurId=null;
 let expandedMonths=new Set();
 
@@ -847,53 +862,70 @@ function dismissBanner(){document.getElementById('backupBanner').style.display='
 function toggleTheme(){const html=document.documentElement,isDark=html.getAttribute('data-theme')==='dark',t=isDark?'light':'dark';html.setAttribute('data-theme',t);document.getElementById('toggleTrack').classList.toggle('on',!isDark);document.getElementById('themeLabel').textContent=isDark?'☀️':'🌙';localStorage.setItem('bt_theme',t);render();}
 function initTheme(){const s=localStorage.getItem('bt_theme')||'dark';document.documentElement.setAttribute('data-theme',s);const d=s==='dark';document.getElementById('toggleTrack').classList.toggle('on',!d);document.getElementById('themeLabel').textContent=d?'🌙':'☀️';}
 
+function period(){return PAYS[cur];}
+function incomeDefaultDate(){return cur===0?FIRST_PAY:period().id;}
+function validIncomeDate(ds){return!!ds&&ds>=FIRST_PAY&&ds<=YEAR+'-12-31';}
+// Today if it falls in the open tab, otherwise that tab's payday.
+function defaultDate(){const t=today();return payForDate(t)===period().id?t:period().id;}
 function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');const i={main:0,recurring:1,savings:2,yearly:3};document.querySelectorAll('.nav-tab')[i[n]].classList.add('active');if(n==='yearly')renderYearly();if(n==='savings')renderSavingsPage();if(n==='recurring')renderRecurringPage();}
-function changeMonth(d){curMonth+=d;if(curMonth>11){curMonth=0;curYear++;}if(curMonth<0){curMonth=11;curYear--;}render();}
-function changeYear(d){curViewYear+=d;document.getElementById('yearLabel').textContent=curViewYear;renderYearly();}
+function goPay(i){cur=i;setDateDefaults();['fixedForm','dailyForm'].forEach(id=>document.getElementById(id).classList.remove('open'));render();}
+// Month arrows keep you on the same 15th or 30th tab.
+function changeMonth(d){const m=period().m+d;if(m<0||m>11)return;const tab=period().tab==='30'?'30':'15';goPay(PAYS.findIndex(p=>p.m===m&&p.tab===tab));}
+function renderPayNav(){
+  const p=period();
+  document.getElementById('mnLabel').textContent=MONTHS[p.m]+' '+YEAR;
+  document.getElementById('prevMonthBtn').disabled=p.m===0;
+  document.getElementById('nextMonthBtn').disabled=p.m===11;
+  document.getElementById('payTabs').innerHTML=PAYS.map((x,i)=>x.m!==p.m?'':'<button class="pay-tab'+(i===cur?' active':'')+'" onclick="goPay('+i+')">'+(x.tab==='start'?'Dec 30 pay':x.tab+'th')+'</button>').join('');
+  const end=fmtD(p.end)+(p.end>YEAR+'-12-31'?', 2028':'');
+  document.getElementById('payRange').textContent=(p.tab==='start'?'Salary of Dec 30, 2026':'Salary of '+fmtD(p.id))+' · covers '+fmtD(p.id)+' to '+end;
+}
+function setDateDefaults(){
+  document.getElementById('iDate').value=incomeDefaultDate();
+  document.getElementById('dDate').value=defaultDate();
+}
 
-function confirmClearMonth(){document.getElementById('clearMonthLabel').textContent='Choose what to clear from '+MONTHS[curMonth]+' '+curYear+':';openModal('modalClearMonth');}
+function confirmClearMonth(){document.getElementById('clearMonthLabel').textContent='Choose what to clear from '+payLabel(period().id)+', '+YEAR+':';openModal('modalClearMonth');}
 function executeClearMonth(){
-  if(document.getElementById('clearIncome').checked)window._inc=window._inc.filter(i=>{if(!i.date)return true;const p=mOfDate(i.date);return!(p.month===curMonth&&p.year===curYear);});
-  if(document.getElementById('clearFixed').checked){const gone=window._exp.filter(e=>e.month===curMonth&&e.year===curYear);window._exp=window._exp.filter(e=>!(e.month===curMonth&&e.year===curYear));gone.forEach(rememberRemoval);}
-  if(document.getElementById('clearDaily').checked)window._daily=window._daily.filter(d=>!(d.month===curMonth&&d.year===curYear));
-  if(document.getElementById('clearNotes').checked)delete window._notes[curYear+'-'+curMonth];
-  save();closeModal('modalClearMonth');render();toast('Month data cleared.');
+  const id=period().id;
+  if(document.getElementById('clearIncome').checked)window._inc=window._inc.filter(i=>payOf(i)!==id);
+  if(document.getElementById('clearFixed').checked){const gone=window._exp.filter(e=>payOf(e)===id);window._exp=window._exp.filter(e=>payOf(e)!==id);gone.forEach(rememberRemoval);}
+  if(document.getElementById('clearDaily').checked)window._daily=window._daily.filter(d=>payOf(d)!==id);
+  if(document.getElementById('clearNotes').checked)delete window._notes[id];
+  save();closeModal('modalClearMonth');render();toast('Tab cleared.');
 }
 
 // INCOME
-function getMonthIncome(){return window._inc.filter(i=>{if(!i.date)return false;const p=mOfDate(i.date);return p.month===curMonth&&p.year===curYear;});}
+function getMonthIncome(){return window._inc.filter(i=>payOf(i)===period().id);}
 function getEarnedIncome(){return getMonthIncome().filter(i=>!i.isCarryover);}
 function addIncome(){
   const name=document.getElementById('iName').value.trim(),amt=parseFloat(document.getElementById('iAmt').value),date=document.getElementById('iDate').value;
   if(!name||isNaN(amt)||amt<=0){toast('Enter name and amount.');return;}
-  if(!date){toast('Please select a date.');return;}
-  window._inc.push({id:uid(),name,amt,date,isCarryover:false});save();
-  document.getElementById('iName').value='';document.getElementById('iAmt').value='';document.getElementById('iDate').value='';
+  if(!validIncomeDate(date)){toast('Pick a date in 2027.');return;}
+  window._inc.push({id:uid(),name,amt,date,pay:period().id,isCarryover:false});save();
+  document.getElementById('iName').value='';document.getElementById('iAmt').value='';document.getElementById('iDate').value=incomeDefaultDate();
   renderIncome();renderSummary();updateCalc();toast('Income added.');
 }
 function deleteIncome(id){window._inc=window._inc.filter(i=>i.id!==id);save();renderIncome();renderSummary();updateCalc();}
 function openEditIncome(id){const i=window._inc.find(x=>x.id===id);if(!i)return;editingIncId=id;document.getElementById('miName').value=i.name;document.getElementById('miAmt').value=i.amt;document.getElementById('miDate').value=i.date||'';openModal('modalIncome');}
-function saveIncomeEdit(){const i=window._inc.find(x=>x.id===editingIncId);if(!i)return;const name=document.getElementById('miName').value.trim(),amt=parseFloat(document.getElementById('miAmt').value),date=document.getElementById('miDate').value;if(!name||isNaN(amt)||amt<=0){toast('Fill in all fields.');return;}i.name=name;i.amt=amt;i.date=date;save();renderIncome();renderSummary();updateCalc();closeModal('modalIncome');toast('Income updated.');}
+function saveIncomeEdit(){const i=window._inc.find(x=>x.id===editingIncId);if(!i)return;const name=document.getElementById('miName').value.trim(),amt=parseFloat(document.getElementById('miAmt').value),date=document.getElementById('miDate').value;if(!name||isNaN(amt)||amt<=0){toast('Fill in all fields.');return;}if(!validIncomeDate(date)){toast('Pick a date in 2027.');return;}i.pay=payOf(i);i.name=name;i.amt=amt;i.date=date;save();renderIncome();renderSummary();updateCalc();closeModal('modalIncome');toast('Income updated.');}
 function renderIncome(){
   const el=document.getElementById('incomeList'),pt=getMonthIncome();
-  if(!pt.length){el.innerHTML='<p style="font-size:12px;color:var(--text-faint);padding:4px 0 8px;">No income this month yet.</p>';document.getElementById('incomeTotal').textContent='₱0.00';return;}
+  if(!pt.length){el.innerHTML='<p style="font-size:12px;color:var(--text-faint);padding:4px 0 8px;">No income on this tab yet.</p>';document.getElementById('incomeTotal').textContent='₱0.00';return;}
   el.innerHTML=pt.map(i=>'<div class="income-row"><span class="income-name">'+(i.isCarryover?'<span style="font-size:10px;color:var(--amber-text);margin-right:3px;">↩</span>':'')+i.name+'</span><span class="income-date-badge">'+fmtD(i.date)+'</span><span style="display:flex;align-items:center;gap:3px;flex-shrink:0;"><span class="income-amt">'+fmt(i.amt)+'</span>'+(i.isCarryover?'':'<button class="btn-icon edit" onclick="openEditIncome(\''+i.id+'\')" title="Edit">✎</button>')+'<button class="btn-icon del" onclick="deleteIncome(\''+i.id+'\')" title="Remove">×</button></span></div>').join('');
   document.getElementById('incomeTotal').textContent=fmt(pt.reduce((s,i)=>s+i.amt,0));
 }
 
-// CARRYOVER INCOME
-function autoCarryoverIncome(){
-  const pm=curMonth===0?11:curMonth-1,py=curMonth===0?curYear-1:curYear;
-  window._inc=window._inc.filter(i=>!(i.isCarryover&&i.coMonth===pm&&i.coYear===py&&i.date&&mOfDate(i.date).month===curMonth&&mOfDate(i.date).year===curYear));
-  const prevInc=window._inc.filter(i=>{if(!i.date)return false;const p=mOfDate(i.date);return p.month===pm&&p.year===py;}).reduce((s,i)=>s+i.amt,0);
-  const prevPaid=window._exp.filter(e=>e.month===pm&&e.year===py).reduce((s,e)=>s+(e.paid||0),0);
-  const prevDaily=window._daily.filter(d=>d.month===pm&&d.year===py).reduce((s,d)=>s+d.amt,0);
-  const bal=+(prevInc-prevPaid-prevDaily).toFixed(2);
-  if(bal>0){
-    const ds=curYear+'-'+(String(curMonth+1).padStart(2,'0'))+'-01';
-    window._inc.push({id:uid(),name:'Balance carried from '+MONTHS[pm].slice(0,3)+' '+py,amt:bal,date:ds,isCarryover:true,coMonth:pm,coYear:py});
-    save();
-  }
+// CARRYOVER INCOME — what was left from the previous payday, once the next one has arrived
+function autoCarryoverIncome(i){
+  const id=PAYS[i].id,prev=PAYS[i-1].id;
+  const at=window._inc.findIndex(x=>x.isCarryover&&x.pay===id),old=window._inc[at];
+  const sum=(list,pid,key)=>list.filter(x=>payOf(x)===pid).reduce((s,x)=>s+(x[key]||0),0);
+  const bal=i>todayIdx()?0:+(sum(window._inc,prev,'amt')-sum(window._exp,prev,'paid')-sum(window._daily,prev,'amt')).toFixed(2);
+  if(bal<=0){if(!old)return false;window._inc.splice(at,1);return true;}
+  if(old){if(old.amt===bal)return false;old.amt=bal;return true;}
+  window._inc.push({id:uid(),name:'Balance carried from '+payLabel(prev),amt:bal,date:id,pay:id,isCarryover:true});
+  return true;
 }
 
 // GOALS SUMMARY — show ALL goals
@@ -933,12 +965,12 @@ function openRecurringForm(id){
   document.getElementById('recurSaveBtn').textContent=isEdit?'Save changes':'Add recurring';
   document.getElementById('recurSaveBtn').onclick=isEdit?saveEditRecurring:saveRecurring;
   if(isEdit){const t=window._recurTemplates.find(x=>x.id===id);if(!t)return;document.getElementById('rrDesc').value=t.desc;document.getElementById('rrAmt').value=t.amt;document.getElementById('rrCat').value=t.cat;document.getElementById('rrNote').value=t.note||'';document.getElementById('rrType').value=t.type;document.getElementById('rrStart').value=t.startDate||'';document.getElementById('rrEnd').value=t.endDate||'';document.getElementById('rrDueDay').value=t.dueDay||'';if(t.type==='dayOfWeek')document.getElementById('rrDow').value=t.dow;if(t.type==='nTimes')document.getElementById('rrN').value=t.total||'';}
-  else{document.getElementById('rrDesc').value='';document.getElementById('rrAmt').value='';document.getElementById('rrNote').value='';document.getElementById('rrType').value='everyMonth';document.getElementById('rrStart').value=today();document.getElementById('rrEnd').value='';document.getElementById('rrN').value='';document.getElementById('rrDueDay').value='';}
+  else{document.getElementById('rrDesc').value='';document.getElementById('rrAmt').value='';document.getElementById('rrNote').value='';document.getElementById('rrType').value='everyMonth';document.getElementById('rrStart').value=validDate(today())?today():FIRST_DAY;document.getElementById('rrEnd').value='';document.getElementById('rrN').value='';document.getElementById('rrDueDay').value='';}
   updateRecurFields();openModal('modalRecur');
 }
 function updateRecurFields(){const t=document.getElementById('rrType').value;document.getElementById('rrDowField').style.display=t==='dayOfWeek'?'block':'none';document.getElementById('rrNField').style.display=t==='nTimes'?'block':'none';document.getElementById('rrDueDayField').style.display=(t==='everyMonth'||t==='nTimes')?'block':'none';}
 function saveRecurring(){
-  const desc=document.getElementById('rrDesc').value.trim(),amt=parseFloat(document.getElementById('rrAmt').value),cat=document.getElementById('rrCat').value,type=document.getElementById('rrType').value,note=document.getElementById('rrNote').value.trim(),startDate=document.getElementById('rrStart').value||today(),endDate=document.getElementById('rrEnd').value||null,dueDay=parseInt(document.getElementById('rrDueDay').value)||null;
+  const desc=document.getElementById('rrDesc').value.trim(),amt=parseFloat(document.getElementById('rrAmt').value),cat=document.getElementById('rrCat').value,type=document.getElementById('rrType').value,note=document.getElementById('rrNote').value.trim(),startDate=document.getElementById('rrStart').value||FIRST_DAY,endDate=document.getElementById('rrEnd').value||null,dueDay=parseInt(document.getElementById('rrDueDay').value)||null;
   if(!desc||isNaN(amt)||amt<=0){toast('Enter description and amount.');return;}
   const t={id:uid(),desc,amt,cat,note,type,stopped:false,startDate,endDate,dueDay};
   if(type==='dayOfWeek')t.dow=parseInt(document.getElementById('rrDow').value);
@@ -949,7 +981,7 @@ function saveEditRecurring(){
   const t=window._recurTemplates.find(x=>x.id===editingRecurId);if(!t)return;
   const desc=document.getElementById('rrDesc').value.trim(),amt=parseFloat(document.getElementById('rrAmt').value),type=document.getElementById('rrType').value;
   if(!desc||isNaN(amt)||amt<=0){toast('Enter description and amount.');return;}
-  t.desc=desc;t.amt=amt;t.cat=document.getElementById('rrCat').value;t.note=document.getElementById('rrNote').value.trim();t.type=type;t.startDate=document.getElementById('rrStart').value||today();t.endDate=document.getElementById('rrEnd').value||null;t.dueDay=parseInt(document.getElementById('rrDueDay').value)||null;
+  t.desc=desc;t.amt=amt;t.cat=document.getElementById('rrCat').value;t.note=document.getElementById('rrNote').value.trim();t.type=type;t.startDate=document.getElementById('rrStart').value||FIRST_DAY;t.endDate=document.getElementById('rrEnd').value||null;t.dueDay=parseInt(document.getElementById('rrDueDay').value)||null;
   if(type==='dayOfWeek')t.dow=parseInt(document.getElementById('rrDow').value);
   if(type==='nTimes')t.total=parseInt(document.getElementById('rrN').value)||1;
   save();closeModal('modalRecur');render();renderRecurringPage();toast('Recurring updated.');
@@ -958,7 +990,9 @@ function openStopRecur(id){stoppingRecurId=id;openModal('modalStopRecur');}
 function confirmStopRecur(){
   const t=window._recurTemplates.find(x=>x.id===stoppingRecurId);if(!t)return;
   t.stopped=true;
-  if(document.getElementById('srMode').value==='now')window._exp=window._exp.filter(e=>!(e.recurId===stoppingRecurId&&e.month===curMonth&&e.year===curYear));
+  const id=period().id,dropThis=document.getElementById('srMode').value==='now';
+  // Later tabs may already list it; take those off unless something was paid on them.
+  window._exp=window._exp.filter(e=>!(e.recurId===stoppingRecurId&&((payOf(e)>id&&!(e.paid>0))||(dropThis&&payOf(e)===id))));
   save();closeModal('modalStopRecur');render();renderRecurringPage();toast('Recurring stopped.');
 }
 function deleteRecurTemplate(id){if(!confirm('Delete this template? Past entries remain.'))return;window._recurTemplates=window._recurTemplates.filter(t=>t.id!==id);save();renderRecurringPage();toast('Template deleted.');}
@@ -976,76 +1010,81 @@ function renderRecurringPage(){
 }
 
 // AUTO POPULATE RECURRING
-function autoPopulateRecurring(){
-  // No future-only guard — populate any month within the template's date range
-  const existing=window._exp.filter(e=>e.month===curMonth&&e.year===curYear);
-  const existingIds=new Set(existing.filter(e=>e.recurId).map(e=>e.recurId));
-  const mStart=monthStart(curMonth,curYear),mEnd=monthEnd(curMonth,curYear);
-  let added=0;
+// Monthly bills happen once per calendar month; weekly ones once per date.
+function occKey(t,ds){return t.type==='dayOfWeek'?ds:ds.slice(0,7);}
+function wasSkipped(t,key){const s=t.skipped||[];return s.includes(key)||(t.type!=='dayOfWeek'&&s.includes(key+'-01'));}
+// Every due date of a template from January 2027 to the end of the last pay period.
+function occurrences(t){
+  const out=[];let n=0;
+  for(let k=0;k<=12;k++){
+    const y=YEAR+(k===12?1:0),m=k%12,month=y+'-'+pad(m+1),dim=new Date(y,m+1,0).getDate();
+    if(t.startDate&&month<t.startDate.slice(0,7))continue;
+    if(t.endDate&&month>t.endDate.slice(0,7))continue;
+    if(t.type==='dayOfWeek'){
+      for(let d=1;d<=dim;d++){const ds=month+'-'+pad(d);if(new Date(y,m,d).getDay()!==t.dow)continue;if(t.startDate&&ds<t.startDate)continue;if(t.endDate&&ds>t.endDate)continue;out.push({date:ds});}
+    }else{
+      if(t.type==='nTimes'){if(wasSkipped(t,month))continue;if(++n>t.total)break;}
+      out.push({date:month+'-'+pad(Math.min(t.dueDay||1,dim)),n});
+    }
+  }
+  return out.filter(o=>validDate(o.date));
+}
+function autoPopulateRecurring(i){
+  const id=PAYS[i].id;let changed=false;
   window._recurTemplates.forEach(t=>{
-    if(t.stopped)return;if(existingIds.has(t.id))return;
-    if((t.skipped||[]).includes(mStart))return;
-    if(t.startDate&&mEnd<t.startDate)return;if(t.endDate&&mStart>t.endDate)return;
-    // Build due date using dueDay if set, otherwise 1st of month; clamped to last day of month
-    function makeDueDate(m,y,day){
-      const d=Math.min(day||1,new Date(y,m+1,0).getDate());
-      return y+'-'+(String(m+1).padStart(2,'0'))+'-'+(String(d).padStart(2,'0'));
-    }
-    if(t.type==='nTimes'){
-      const past=window._exp.filter(e=>e.recurId===t.id&&(e.year<curYear||(e.year===curYear&&e.month<curMonth))).length;
-      if(past>=t.total)return;
-      const dateStr=makeDueDate(curMonth,curYear,t.dueDay);
-      window._exp.push({id:uid(),date:dateStr,desc:t.desc,amt:t.amt,cat:t.cat,note:t.note||'',paid:0,month:curMonth,year:curYear,carryover:false,carryoverFrom:null,recurId:t.id,recurType:'nTimes',recurTotal:t.total,recurCount:past+1});added++;
-    } else if(t.type==='everyMonth'){
-      const dateStr=makeDueDate(curMonth,curYear,t.dueDay);
-      window._exp.push({id:uid(),date:dateStr,desc:t.desc,amt:t.amt,cat:t.cat,note:t.note||'',paid:0,month:curMonth,year:curYear,carryover:false,carryoverFrom:null,recurId:t.id,recurType:'everyMonth'});added++;
-    } else if(t.type==='dayOfWeek'){
-      const dim=new Date(curYear,curMonth+1,0).getDate();
-      for(let d=1;d<=dim;d++){const dt=new Date(curYear,curMonth,d);if(dt.getDay()===t.dow){const ds=curYear+'-'+(String(curMonth+1).padStart(2,'0'))+'-'+(String(d).padStart(2,'0'));if(t.startDate&&ds<t.startDate)continue;if(t.endDate&&ds>t.endDate)continue;window._exp.push({id:uid(),date:ds,desc:t.desc+' ('+DAYS[t.dow]+')',amt:t.amt,cat:t.cat,note:t.note||'',paid:0,month:curMonth,year:curYear,carryover:false,carryoverFrom:null,recurId:t.id,recurType:'dayOfWeek',recurDow:t.dow});added++;}}
-    }
+    if(t.stopped)return;
+    occurrences(t).forEach(o=>{
+      if(payForDate(o.date)!==id)return;
+      const key=occKey(t,o.date);
+      if(wasSkipped(t,key))return;
+      if(window._exp.some(e=>e.recurId===t.id&&occKey(t,e.occ||e.date)===key))return;
+      const e={id:uid(),date:o.date,occ:o.date,pay:id,desc:t.desc,amt:t.amt,cat:t.cat,note:t.note||'',paid:0,carryover:false,carryoverFrom:null,recurId:t.id,recurType:t.type};
+      if(t.type==='nTimes'){e.recurTotal=t.total;e.recurCount=o.n;}
+      if(t.type==='dayOfWeek'){e.desc+=' ('+DAYS[t.dow]+')';e.recurDow=t.dow;}
+      window._exp.push(e);changed=true;
+    });
   });
-  if(added>0)save();
+  return changed;
 }
 
-// AUTO CARRYOVER EXPENSES
-function autoCarryoverExpenses(){
-  const pm=curMonth===0?11:curMonth-1,py=curMonth===0?curYear-1:curYear;
-  // Refresh this month's carried-over entries, keeping anything already recorded on them
-  const old=new Map(window._exp.filter(e=>e.month===curMonth&&e.year===curYear&&e.carryover).map(e=>[e.carryoverFrom,e]));
-  window._exp=window._exp.filter(e=>!(e.month===curMonth&&e.year===curYear&&e.carryover));
-  // Look at ALL previous month entries — including carryovers — so the chain continues
-  // across multiple months if the bill stays unpaid
-  const prev=window._exp.filter(e=>e.month===pm&&e.year===py);
-  let changed=false;
-  prev.forEach(e=>{
+// AUTO CARRYOVER EXPENSES — unpaid bills move to the next payday once it has arrived
+function autoCarryoverExpenses(i){
+  const id=PAYS[i].id,prevId=PAYS[i-1].id,reached=i<=todayIdx();
+  // Refresh the carried-over entries, keeping anything already recorded on them
+  const mine=e=>e.carryover&&e.pay===id;
+  const old=new Map(window._exp.filter(mine).map(e=>[e.carryoverFrom,e]));
+  const before=old.size;
+  window._exp=window._exp.filter(e=>!mine(e));
+  let changed=false,kept_=0;
+  // Look at ALL entries of the previous payday — including carryovers — so the chain continues
+  (reached?window._exp.filter(e=>payOf(e)===prevId):[]).forEach(e=>{
     const root=e.carryoverFrom||e.id; // always point back to the original
     const kept=old.get(root);
     const rem=e.noCarry?0:+(e.amt-(e.paid||0)).toFixed(2);
     if(rem<=0&&!(kept&&kept.paid>0))return; // nothing left and nothing recorded — stop the chain
     const amt=Math.max(rem,kept?kept.paid||0:0);
     if(kept){
+      old.delete(root);kept_++;
       if(kept.amt!==amt){kept.amt=amt;changed=true;}
       window._exp.push(kept);return;
     }
     // Use the original due date so the user always knows when it was first due
     const originalDate=e.originalDate||e.date;
-    window._exp.push({
-      id:uid(),
-      date:originalDate,
-      originalDate,
-      desc:e.desc.replace(' (carried over)','')+' (carried over)',
-      amt,
-      cat:e.cat,
-      note:e.note||'',
-      paid:0,
-      month:curMonth,
-      year:curYear,
-      carryover:true,
-      carryoverFrom:root,
-      recurId:null
-    });
+    window._exp.push({id:uid(),date:originalDate,originalDate,pay:id,desc:e.desc.replace(' (carried over)','')+' (carried over)',amt,cat:e.cat,note:e.note||'',paid:0,carryover:true,carryoverFrom:root,recurId:null});
     changed=true;
   });
+  // A payment already recorded is never thrown away, even if the original moved
+  old.forEach(e=>{if(e.paid>0){window._exp.push(e);kept_++;}});
+  return changed||kept_!==before;
+}
+
+// Bring the tabs up to date in order, so leftovers chain even across tabs never opened.
+function rollForward(){
+  const last=Math.min(cur,Math.max(0,todayIdx()));
+  let changed=false;
+  const step=i=>{if(i>0)changed=autoCarryoverIncome(i)|changed;changed=autoPopulateRecurring(i)|changed;if(i>0)changed=autoCarryoverExpenses(i)|changed;};
+  for(let i=0;i<=last;i++)step(i);
+  if(cur>last)step(cur); // a payday still ahead
   if(changed)save();
 }
 
@@ -1053,34 +1092,36 @@ function autoCarryoverExpenses(){
 function addFixedExpense(){
   const date=document.getElementById('fDate').value,desc=document.getElementById('fDesc').value.trim(),amt=parseFloat(document.getElementById('fAmt').value),cat=document.getElementById('fCat').value,note=document.getElementById('fNote').value.trim();
   if(!desc||isNaN(amt)||amt<=0){toast('Enter description and amount.');return;}
-  const d=date?new Date(date+'T00:00:00'):new Date();
-  window._exp.push({id:uid(),date:date||today(),desc,amt,cat,note,paid:0,month:d.getMonth(),year:d.getFullYear(),carryover:false,carryoverFrom:null,recurId:null});
+  const due=date||period().id;
+  if(!validDate(due)){toast('Pick a date in 2027.');return;}
+  const pay=payForDate(due);
+  window._exp.push({id:uid(),date:due,desc,amt,cat,note,pay,paid:0,carryover:false,carryoverFrom:null,recurId:null});
   save();document.getElementById('fDesc').value='';document.getElementById('fAmt').value='';document.getElementById('fDate').value='';document.getElementById('fNote').value='';
-  toggleForm('fixedForm');render();toast('Expense added.');
+  toggleForm('fixedForm');render();toast(pay===period().id?'Expense added.':'Added to the '+payLabel(pay)+' tab, going by its due date.');
 }
 // Entries are rebuilt on every render, so a removal has to be recorded or it comes back
 function rememberRemoval(e){
   if(e.carryover){
-    const pm=e.month===0?11:e.month-1,py=e.month===0?e.year-1:e.year;
-    const src=window._exp.find(x=>x.month===pm&&x.year===py&&(x.carryoverFrom||x.id)===e.carryoverFrom);
+    const i=PAYS.findIndex(p=>p.id===e.pay);if(i<1)return;
+    const src=window._exp.find(x=>payOf(x)===PAYS[i-1].id&&(x.carryoverFrom||x.id)===e.carryoverFrom);
     if(src)src.noCarry=true;
     return;
   }
   const t=e.recurId&&window._recurTemplates.find(x=>x.id===e.recurId);
-  if(!t||window._exp.some(x=>x.recurId===e.recurId&&x.month===e.month&&x.year===e.year))return;
-  t.skipped=[...new Set([...(t.skipped||[]),monthStart(e.month,e.year)])];
+  if(!t)return;
+  t.skipped=[...new Set([...(t.skipped||[]),occKey(t,e.occ||e.date)])];
 }
 function deleteFixedExpense(id){const gone=window._exp.find(e=>e.id===id);window._exp=window._exp.filter(e=>e.id!==id&&e.carryoverFrom!==id);if(gone)rememberRemoval(gone);save();render();toast('Removed.');}
 function openEditFixed(id){const e=window._exp.find(x=>x.id===id);if(!e)return;editingFixId=id;document.getElementById('mfDate').value=e.date||'';document.getElementById('mfDesc').value=e.desc;document.getElementById('mfAmt').value=e.amt;document.getElementById('mfPaid').value=e.paid||0;document.getElementById('mfCat').value=e.cat;document.getElementById('mfNote').value=e.note||'';openModal('modalFixed');}
-function saveFixedEdit(){const e=window._exp.find(x=>x.id===editingFixId);if(!e)return;const desc=document.getElementById('mfDesc').value.trim(),amt=parseFloat(document.getElementById('mfAmt').value),paid=parseFloat(document.getElementById('mfPaid').value)||0;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}e.date=document.getElementById('mfDate').value;e.desc=desc;e.amt=amt;e.paid=Math.min(paid,amt);e.cat=document.getElementById('mfCat').value;e.note=document.getElementById('mfNote').value.trim();save();render();closeModal('modalFixed');toast('Updated.');}
+function saveFixedEdit(){const e=window._exp.find(x=>x.id===editingFixId);if(!e)return;const desc=document.getElementById('mfDesc').value.trim(),amt=parseFloat(document.getElementById('mfAmt').value),paid=parseFloat(document.getElementById('mfPaid').value)||0;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}const date=document.getElementById('mfDate').value;if(!validDate(date)){toast('Pick a date in 2027.');return;}if(!e.carryover){if(e.recurId&&!e.occ)e.occ=e.date;e.pay=payForDate(date);}e.date=date;e.desc=desc;e.amt=amt;e.paid=Math.min(paid,amt);e.cat=document.getElementById('mfCat').value;e.note=document.getElementById('mfNote').value.trim();save();render();closeModal('modalFixed');toast('Updated.');}
 function updatePaid(id,val){const e=window._exp.find(x=>x.id===id);if(!e)return;e.paid=Math.min(parseFloat(val)||0,e.amt);save();renderFixed();renderSummary();}
-function getMonthFixed(){return window._exp.filter(e=>e.month===curMonth&&e.year===curYear).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
+function getMonthFixed(){return window._exp.filter(e=>payOf(e)===period().id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
 function renderFixed(){
   const pt=getMonthFixed(),td=today();
   document.getElementById('fixedSubtitle').textContent=pt.length?pt.length+' item'+(pt.length!==1?'s':''):'';
   let tDue=0,tPaid=0;
   const tbody=document.getElementById('fixedTable');
-  if(!pt.length){tbody.innerHTML='<tr class="tbl-empty"><td colspan="8">No fixed expenses this month.</td></tr>';['ftDue','ftPaid'].forEach(id=>document.getElementById(id).textContent='₱0.00');document.getElementById('ftBal').textContent='₱0.00';}
+  if(!pt.length){tbody.innerHTML='<tr class="tbl-empty"><td colspan="8">No fixed expenses on this tab.</td></tr>';['ftDue','ftPaid'].forEach(id=>document.getElementById(id).textContent='₱0.00');document.getElementById('ftBal').textContent='₱0.00';}
   else{
     tbody.innerHTML=pt.map(e=>{
       tDue+=e.amt;tPaid+=(e.paid||0);
@@ -1099,7 +1140,7 @@ function renderFixed(){
   }
   // Mobile cards
   const cardList=document.getElementById('fixedCardList'),footer=document.getElementById('fixedMobileFooter');
-  if(!pt.length){cardList.innerHTML='<div style="text-align:center;color:var(--text-faint);padding:2rem;font-size:13px;">No fixed expenses this month.</div>';footer.classList.remove('visible');}
+  if(!pt.length){cardList.innerHTML='<div style="text-align:center;color:var(--text-faint);padding:2rem;font-size:13px;">No fixed expenses on this tab.</div>';footer.classList.remove('visible');}
   else{
     let tD=0,tP=0;
     cardList.innerHTML=pt.map(e=>{tD+=e.amt;tP+=(e.paid||0);const rem=+(e.amt-(e.paid||0)).toFixed(2),isOD=e.date&&e.date<td&&rem>0;const status=e.paid>=e.amt?'full':e.paid>0?'partial':'unpaid';const sLabel=isOD&&status!=='full'?'Overdue':status==='full'?'Fully paid':status==='partial'?'Partial':'Unpaid';return'<div class="entry-card '+(e.carryover?'carryover ':'')+(isOD&&status!=='full'?'overdue-row':'')+'"><div class="entry-card-top"><span class="entry-card-desc">'+e.desc+(e.carryover?'&nbsp;<span class="carryover-note">↩</span>':'')+'</span><span class="entry-card-amt" style="color:var(--red-text);">'+fmt(e.amt)+'</span></div><div class="entry-card-meta"><span class="entry-card-date">'+fmtD(e.date)+'</span>'+ctag(e.cat)+'<span class="pill pill-'+(isOD&&status!=='full'?'overdue':status)+'">'+sLabel+'</span>'+(isOD?'<span class="overdue-flag">⚠</span>':'')+'</div><div class="entry-card-actions"><span style="font-size:12px;color:var(--text-muted);">Paid:</span><input class="paid-input-mobile" type="number" min="0" max="'+e.amt+'" step="0.01" value="'+(e.paid||'')+'" placeholder="0.00" onchange="updatePaid(\''+e.id+'\',this.value)"><span style="font-size:12px;color:'+(rem>0?'var(--red-text)':'var(--green-text)')+';">Bal: '+(rem>0?fmt(rem):'—')+'</span><button class="btn-icon edit" onclick="openEditFixed(\''+e.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteFixedExpense(\''+e.id+'\')" title="Delete">×</button></div>'+(e.note?'<div class="entry-card-note">'+e.note+'</div>':'')+'</div>';}).join('');
@@ -1112,17 +1153,18 @@ function renderFixed(){
 
 // DAILY
 function addDailyExpense(){
-  const date=document.getElementById('dDate').value||today(),desc=document.getElementById('dDesc').value.trim(),amt=parseFloat(document.getElementById('dAmt').value),cat=document.getElementById('dCat').value,note=document.getElementById('dNote').value.trim();
+  const date=document.getElementById('dDate').value||defaultDate(),desc=document.getElementById('dDesc').value.trim(),amt=parseFloat(document.getElementById('dAmt').value),cat=document.getElementById('dCat').value,note=document.getElementById('dNote').value.trim();
   if(!desc||isNaN(amt)||amt<=0){toast('Enter description and amount.');return;}
-  const d=new Date(date+'T00:00:00');
-  window._daily.push({id:uid(),date,desc,amt,cat,note,month:d.getMonth(),year:d.getFullYear()});
-  save();document.getElementById('dDesc').value='';document.getElementById('dAmt').value='';document.getElementById('dNote').value='';document.getElementById('dDate').value=today();
-  render();toast('Entry added.');
+  if(!validDate(date)){toast('Pick a date in 2027.');return;}
+  const pay=payForDate(date);
+  window._daily.push({id:uid(),date,desc,amt,cat,note,pay});
+  save();document.getElementById('dDesc').value='';document.getElementById('dAmt').value='';document.getElementById('dNote').value='';document.getElementById('dDate').value=defaultDate();
+  render();toast(pay===period().id?'Entry added.':'Added to the '+payLabel(pay)+' tab, going by its date.');
 }
 function deleteDailyExpense(id){window._daily=window._daily.filter(d=>d.id!==id);save();render();}
 function openEditDaily(id){const d=window._daily.find(x=>x.id===id);if(!d)return;editingDailyId=id;document.getElementById('mdDate').value=d.date||'';document.getElementById('mdDesc').value=d.desc;document.getElementById('mdAmt').value=d.amt;document.getElementById('mdCat').value=d.cat;document.getElementById('mdNote').value=d.note||'';openModal('modalDaily');}
-function saveDailyEdit(){const d=window._daily.find(x=>x.id===editingDailyId);if(!d)return;const desc=document.getElementById('mdDesc').value.trim(),amt=parseFloat(document.getElementById('mdAmt').value);if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}d.date=document.getElementById('mdDate').value;d.desc=desc;d.amt=amt;d.cat=document.getElementById('mdCat').value;d.note=document.getElementById('mdNote').value.trim();const dt=new Date(d.date+'T00:00:00');d.month=dt.getMonth();d.year=dt.getFullYear();save();render();closeModal('modalDaily');toast('Updated.');}
-function getMonthDaily(){return window._daily.filter(d=>d.month===curMonth&&d.year===curYear).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
+function saveDailyEdit(){const d=window._daily.find(x=>x.id===editingDailyId);if(!d)return;const desc=document.getElementById('mdDesc').value.trim(),amt=parseFloat(document.getElementById('mdAmt').value),date=document.getElementById('mdDate').value;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}if(!validDate(date)){toast('Pick a date in 2027.');return;}d.date=date;d.pay=payForDate(date);d.desc=desc;d.amt=amt;d.cat=document.getElementById('mdCat').value;d.note=document.getElementById('mdNote').value.trim();save();render();closeModal('modalDaily');toast('Updated.');}
+function getMonthDaily(){return window._daily.filter(d=>payOf(d)===period().id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
 function renderDaily(){
   const pt=getMonthDaily(),td=today();
   const tbody=document.getElementById('dailyTable'),cardList=document.getElementById('dailyCardList'),footer=document.getElementById('dailyMobileFooter');
@@ -1165,8 +1207,8 @@ function updateBreakdownGrid(){
 }
 
 // PERIOD NOTES
-function savePeriodNotes(){window._notes[curYear+'-'+curMonth]=document.getElementById('periodNotes').value;save();}
-function loadPeriodNotes(){document.getElementById('periodNotes').value=window._notes[curYear+'-'+curMonth]||'';}
+function savePeriodNotes(){window._notes[period().id]=document.getElementById('periodNotes').value;save();}
+function loadPeriodNotes(){document.getElementById('periodNotes').value=window._notes[period().id]||'';}
 
 // SUMMARY
 function renderSummary(){
@@ -1176,7 +1218,7 @@ function renderSummary(){
   document.getElementById('wlIncome').textContent=fmt(tInc);document.getElementById('wlFixed').textContent=fmt(tFixed);document.getElementById('wlDaily').textContent=fmt(tDaily);document.getElementById('wlPaid').textContent=fmt(tPaid);document.getElementById('wlOwed').textContent=fmt(tFixed-tPaid);
   const bal=tInc-tFixed-tDaily,wb=document.getElementById('wlBalance');wb.textContent=fmtS(bal);wb.style.color=bal>=0?'var(--green-text)':'var(--red-text)';
   const co=+(tInc-tPaid-tDaily).toFixed(2),cpEl=document.getElementById('carryoverPreview');
-  if(co>0)cpEl.textContent='↩ '+fmt(co)+' will carry over to next month';
+  if(co>0)cpEl.textContent=cur<PAYS.length-1?'↩ '+fmt(co)+' unspent will carry over to the next payday':fmt(co)+' unspent at the end of 2027';
   else if(co<0)cpEl.textContent='⚠ Spending exceeds income by '+fmt(Math.abs(co));
   else cpEl.textContent='';
 }
@@ -1188,8 +1230,9 @@ function openEditGoal(id){const g=window._goals.find(x=>x.id===id);if(!g)return;
 function saveGoalEdit(){const g=window._goals.find(x=>x.id===editingGoalId);if(!g)return;const name=document.getElementById('mgName').value.trim(),target=parseFloat(document.getElementById('mgTarget').value);if(!name||isNaN(target)||target<=0){toast('Fill in all fields.');return;}g.name=name;g.target=target;save();renderSavingsPage();renderGoalsSummary();closeModal('modalGoal');toast('Goal updated.');}
 function deleteGoal(id){if(!confirm('Delete this goal and all its history?'))return;window._goals=window._goals.filter(g=>g.id!==id);save();renderSavingsPage();renderGoalsSummary();}
 function addGoalTx(goalId,type){
-  const desc=document.getElementById('gtDesc_'+goalId).value.trim(),amt=parseFloat(document.getElementById('gtAmt_'+goalId).value),date=document.getElementById('gtDate_'+goalId).value||today();
+  const desc=document.getElementById('gtDesc_'+goalId).value.trim(),amt=parseFloat(document.getElementById('gtAmt_'+goalId).value),date=document.getElementById('gtDate_'+goalId).value||(validDate(today())?today():FIRST_DAY);
   if(!desc||isNaN(amt)||amt<=0){toast('Enter description and amount.');return;}
+  if(date<FIRST_DAY||date>YEAR+'-12-31'){toast('Pick a date in 2027.');return;}
   const g=window._goals.find(x=>x.id===goalId);if(!g)return;if(!g.transactions)g.transactions=[];
   g.transactions.push({id:uid(),desc,amt,date,type});save();renderSavingsPage();renderGoalsSummary();
   document.getElementById('gtDesc_'+goalId).value='';document.getElementById('gtAmt_'+goalId).value='';
@@ -1206,20 +1249,20 @@ function renderSavingsPage(){
     const color=pct>=100?'var(--green-text)':'var(--blue-text)';
     const txRows=g.transactions.length?[...g.transactions].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>'<div class="ledger-row"><span class="ledger-desc">'+t.desc+'</span><span class="ledger-date">'+fmtD(t.date)+'</span><span class="ledger-amt '+(t.type==='in'?'ledger-in':'ledger-out')+'">'+(t.type==='in'?'+':'−')+fmt(t.amt)+'</span><button class="btn-icon del" onclick="deleteGoalTx(\''+g.id+'\',\''+t.id+'\')" style="margin-left:4px;">×</button></div>').join(''):'<div style="font-size:12px;color:var(--text-faint);padding:6px 0;">No transactions yet.</div>';
     // saved green, target blue
-    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+g.name+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span></span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div><div class="goal-track" style="height:6px;border:1px solid var(--border);margin-bottom:.9rem;"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div><div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" value="'+today()+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
+    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+g.name+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span></span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div><div class="goal-track" style="height:6px;border:1px solid var(--border);margin-bottom:.9rem;"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div><div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" min="'+FIRST_DAY+'" max="'+YEAR+'-12-31" value="'+(validDate(today())?today():FIRST_DAY)+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
   }).join('');
 }
 
 // YEARLY
-function getMonthDataY(m,y){
-  const earnedInc=window._inc.filter(i=>{if(!i.date||i.isCarryover)return false;const p=mOfDate(i.date);return p.month===m&&p.year===y;}).reduce((s,i)=>s+i.amt,0);
-  const totalInc=window._inc.filter(i=>{if(!i.date)return false;const p=mOfDate(i.date);return p.month===m&&p.year===y;}).reduce((s,i)=>s+i.amt,0);
-  const fixed=window._exp.filter(e=>e.month===m&&e.year===y).reduce((s,e)=>s+e.amt,0);
-  const daily=window._daily.filter(d=>d.month===m&&d.year===y).reduce((s,d)=>s+d.amt,0);
-  return{earnedInc,totalInc,fixed,daily,exp:fixed+daily,bal:totalInc-fixed-daily};
+function getMonthDataY(m){
+  const ids=PAYS.filter(p=>p.m===m).map(p=>p.id),inM=e=>ids.includes(payOf(e)),add=list=>list.reduce((s,x)=>s+x.amt,0);
+  const earnedInc=add(window._inc.filter(i=>!i.isCarryover&&inM(i)));
+  const fixed=add(window._exp.filter(e=>!e.carryover&&inM(e)));
+  const daily=add(window._daily.filter(inM));
+  return{earnedInc,fixed,daily,exp:fixed+daily,bal:earnedInc-fixed-daily};
 }
 function renderYearly(){
-  const y=curViewYear,months=MONTHS.map((_,m)=>({m,label:MONTHS[m],...getMonthDataY(m,y)}));
+  const months=MONTHS.map((_,m)=>({m,label:MONTHS[m],...getMonthDataY(m)}));
   const totEarned=months.reduce((s,m)=>s+m.earnedInc,0),totExp=months.reduce((s,m)=>s+m.exp,0),totBal=months.reduce((s,m)=>s+m.bal,0);
   const active=months.filter(m=>m.earnedInc>0||m.exp>0).length||1;
   document.getElementById('ysIncome').textContent=fmt(totEarned);document.getElementById('ysExpense').textContent=fmt(totExp);
@@ -1228,7 +1271,7 @@ function renderYearly(){
   const maxVal=Math.max(...months.map(m=>Math.max(m.earnedInc,m.exp)),1),chartH=140;
   document.getElementById('yearChart').innerHTML=months.map(m=>{const iH=Math.round((m.earnedInc/maxVal)*chartH),eH=Math.round((m.exp/maxVal)*chartH);return'<div class="bar-group"><div class="bars"><div class="bar bar-income" style="height:'+iH+'px;" data-tip="Earned: '+fmt(m.earnedInc)+'"></div><div class="bar bar-expense" style="height:'+eH+'px;" data-tip="Expenses: '+fmt(m.exp)+'"></div></div><div class="bar-month">'+m.label.slice(0,3)+'</div></div>';}).join('');
   const wd=months.filter(m=>m.earnedInc>0||m.exp>0);
-  if(wd.length){const best=wd.reduce((a,b)=>b.bal>a.bal?b:a),worst=wd.reduce((a,b)=>b.exp>a.exp?b:a);document.getElementById('hlBest').textContent=best.label;document.getElementById('hlBestSub').textContent='Balance: '+fmtS(best.bal);document.getElementById('hlWorst').textContent=worst.label;document.getElementById('hlWorstSub').textContent='Spent: '+fmt(worst.exp);const ae=[...window._exp.filter(e=>e.year===y),...window._daily.filter(d=>d.year===y)];if(ae.length){const big=ae.reduce((a,b)=>b.amt>a.amt?b:a);document.getElementById('hlBigExp').textContent=fmt(big.amt);document.getElementById('hlBigExpSub').textContent=big.desc+' — '+fmtD(big.date);}}
+  if(wd.length){const best=wd.reduce((a,b)=>b.bal>a.bal?b:a),worst=wd.reduce((a,b)=>b.exp>a.exp?b:a);document.getElementById('hlBest').textContent=best.label;document.getElementById('hlBestSub').textContent='Balance: '+fmtS(best.bal);document.getElementById('hlWorst').textContent=worst.label;document.getElementById('hlWorstSub').textContent='Spent: '+fmt(worst.exp);const ae=[...window._exp.filter(e=>!e.carryover&&payOf(e)),...window._daily.filter(payOf)];if(ae.length){const big=ae.reduce((a,b)=>b.amt>a.amt?b:a);document.getElementById('hlBigExp').textContent=fmt(big.amt);document.getElementById('hlBigExpSub').textContent=big.desc+' — '+fmtD(big.date);}}
   document.getElementById('yearTable').innerHTML=months.map(m=>{
     const has=m.earnedInc>0||m.exp>0;
     if(!has)return'<tr><td style="color:var(--text-faint);font-size:12px;">'+m.label+'</td><td class="text-right" style="color:var(--text-faint);">—</td><td class="text-right" style="color:var(--text-faint);">—</td><td class="text-right" style="color:var(--text-faint);">—</td><td class="text-right" style="color:var(--text-faint);">—</td></tr>';
@@ -1246,7 +1289,7 @@ function exportCSV(){
   getMonthIncome().forEach(i=>rows.push(['Income',i.date,i.name,'','','',i.amt.toFixed(2),'',i.isCarryover?'Carried Over':'Earned']));
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='budget_'+MONTHS[curMonth]+'_'+curYear+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  a.href=url;a.download='budget_'+period().id+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
   toast('CSV exported!');
 }
 // BACKUP AND RESTORE — one JSON file holding everything the tracker stores
@@ -1318,16 +1361,14 @@ async function eraseAll(){
 function checkBackupReminder(){if(!window._lastExport||Math.floor((Date.now()-window._lastExport)/864e5)>=14)document.getElementById('backupBanner').style.display='flex';}
 
 function render(){
-  document.getElementById('mnLabel').textContent=MONTHS[curMonth]+' '+curYear;
-  autoCarryoverIncome();autoPopulateRecurring();autoCarryoverExpenses();
+  renderPayNav();rollForward();
   renderIncome();renderFixed();renderDaily();renderSummary();renderGoalsSummary();updateCalc();loadPeriodNotes();
 }
 
 window._appInit=function(){
   initTheme();
-  document.getElementById('iDate').value=today();
-  document.getElementById('dDate').value=today();
-  document.getElementById('rrStart').value=today();
+  cur=Math.max(0,todayIdx());
+  setDateDefaults();
   render();checkBackupReminder();
 };
 </script>

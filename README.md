@@ -18,14 +18,20 @@ If something goes wrong after step 6, check that the user ID matches exactly. Pu
 
 The sign-in needs the page to be opened from the website, not as a file on your computer.
 
+## Paydays (2027 only)
+
+Each month has a **15th** and a **30th** tab (February's second payday is the 28th). A tab holds that salary and what it pays for until the next payday. January also has a **Dec 30 pay** tab for January 1 to 14. December's 30th tab runs to January 14, 2028.
+
+Bills and daily spending go to the tab that their date falls in. Unpaid bills and unspent money move to the next tab once that payday arrives. Entries from before 2027 are not shown.
+
 ## Starting over
 
 "Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal and recurring expense. Close the tracker on other devices and tabs first.
 
 ## Backup and restore
 
-- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all months, income, expenses, daily spending, notes, savings goals and recurring setups.
+- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all paydays, income, expenses, daily spending, notes, savings goals and recurring setups.
 - **Restore from backup…** loads such a file. It shows what is in the tracker now next to what is in the file, and asks before replacing. It replaces everything; it does not combine. A copy of the current data downloads first.
-- **Export this month (CSV)** is for opening in a spreadsheet. It cannot be restored.
+- **Export this tab (CSV)** is for opening in a spreadsheet. It cannot be restored.
 
 Keep backup files private: they hold your whole budget. Do not add them to this repository, which is public.
