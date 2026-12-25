@@ -1282,7 +1282,7 @@ function renderFixed(){
 }
 
 // HOME WEEKLY BUDGET — one row per Sunday of 2027. Only your own weeks become fixed expenses.
-const ME='Karene',FAMILY=[ME,'Mama','Nestor','Kenkoi','Ruthsen'],WEEK_DESC='Surallah Weekly Budget',WEEK_AMT=3000;
+const WEEK_CAT='Familial Duty',ME='Karene',FAMILY=[ME,'Mama','Nestor','Kenkoi','Ruthsen'],WEEK_DESC='Surallah Weekly Budget',WEEK_AMT=3000;
 const WEEKS=[];
 for(let d=new Date(YEAR,0,3);d.getFullYear()===YEAR;d.setDate(d.getDate()+7))WEEKS.push(ymd(d));
 let wkMonth=0;
@@ -1296,16 +1296,19 @@ function weekSettled(w){
 function weekLabel(w){const a=new Date(w+'T00:00:00'),b=new Date(a);b.setDate(a.getDate()+6);return fmtD(w)+' – '+(a.getMonth()===b.getMonth()?b.getDate():fmtD(ymd(b)));}
 // Adds your weeks to the Budget and takes off the ones that are no longer yours.
 function syncWeekly(){
-  let changed=false;
+  let changed=false,cat=window._cats.fixed.find(c=>c.toLowerCase()===WEEK_CAT.toLowerCase());
+  // Your own spelling wins; the category is added to your list the first time it is needed.
+  const weekCat=()=>{if(!cat){window._cats.fixed.push(cat=WEEK_CAT);changed=true;}return cat;};
   Object.entries(window._weekly).forEach(([w,r])=>{
     const chain=weekChain(w);
     if(r.who!==ME||r.off||!(r.amt>0)){
       if(!chain.length)return;
       window._exp=window._exp.filter(e=>chainRoot(e)!=='wk_'+w);changed=true;return;
     }
+    // Weeks first added under Family Responsibility move over.
+    chain.filter(e=>e.cat==='Family Responsibility').forEach(e=>{e.cat=weekCat();changed=true;});
     if(chain.some(e=>e.id==='wk_'+w))return;
-    const cat=window._cats.fixed.includes('Family Responsibility')?'Family Responsibility':'Other';
-    window._exp.push({id:'wk_'+w,date:w,pay:payForDate(w),desc:WEEK_DESC,amt:r.amt,cat,note:r.note||'',paid:r.done?r.amt:0,carryover:false,carryoverFrom:null,recurId:null});
+    window._exp.push({id:'wk_'+w,date:w,pay:payForDate(w),desc:WEEK_DESC,amt:r.amt,cat:weekCat(),note:r.note||'',paid:r.done?r.amt:0,carryover:false,carryoverFrom:null,recurId:null});
     changed=true;
   });
   return changed;
