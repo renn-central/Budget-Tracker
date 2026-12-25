@@ -24,6 +24,12 @@ Each month has a **15th** and a **30th** tab (February's second payday is the 28
 
 Bills and daily spending go to the tab that their date falls in. Unpaid bills and unspent money move to the next tab once that payday arrives. Entries from before 2027 are not shown.
 
+## Recurring expenses
+
+Saving a change on the Recurring tab also updates the bills already added that are not fully paid. Fully paid bills stay as they were.
+
+A recurring expense with a number of months or an end date shows its count under each bill, such as "1/5 installment".
+
 ## Savings
 
 The Savings tab holds the calculator and your goals. An entry with the category **Savings** shows up in a goal when its note mentions the goal's name (note "Kazakhstan May 2027" goes to the goal "Kazakhstan").

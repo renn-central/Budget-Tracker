@@ -221,7 +221,6 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .pill-overdue{background:var(--red-bg);color:var(--red-text);}
 .cat-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;white-space:nowrap;}
 .recur-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;font-size:10px;background:var(--purple-bg);color:var(--purple);font-weight:500;margin-left:4px;}
-.counter-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;font-size:10px;background:var(--blue-bg);color:var(--blue-text);font-weight:500;font-family:'DM Mono',monospace;margin-left:4px;}
 .stopped-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;font-size:10px;background:var(--amber-bg);color:var(--amber-text);font-weight:500;margin-left:4px;}
 .overdue-flag{font-size:10px;color:var(--red-text);margin-left:4px;}
 .carryover-note{font-size:10px;color:var(--amber-text);margin-left:4px;}
@@ -234,12 +233,13 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
 /* CATEGORY BREAKDOWN CARD — standalone */
 .cat-breakdown-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow);}
-.cat-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;}
-.cat-row-item{display:flex;align-items:center;gap:8px;}
-.cat-row-label{font-size:12px;color:var(--text-muted);width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;}
-.cat-row-bar-wrap{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.cat-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px 32px;}
+.cat-row-item{min-width:0;}
+.cat-row-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;}
+.cat-row-label{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.cat-row-bar-wrap{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
 .cat-row-bar{height:100%;border-radius:3px;}
-.cat-row-amt{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;white-space:nowrap;}
+.cat-row-amt{font-size:11px;color:var(--text);font-family:'DM Mono',monospace;white-space:nowrap;}
 
 /* SAVINGS PAGE */
 .goal-balance{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--green-text);}
@@ -993,6 +993,7 @@ function saveEditRecurring(){
   t.desc=desc;t.amt=amt;t.cat=document.getElementById('rrCat').value;t.note=document.getElementById('rrNote').value.trim();t.type=type;t.startDate=document.getElementById('rrStart').value||FIRST_DAY;t.endDate=document.getElementById('rrEnd').value||null;t.dueDay=parseInt(document.getElementById('rrDueDay').value)||null;
   if(type==='dayOfWeek')t.dow=parseInt(document.getElementById('rrDow').value);
   if(type==='nTimes')t.total=parseInt(document.getElementById('rrN').value)||1;
+  syncRecurring(t);
   save();closeModal('modalRecur');render();renderRecurringPage();toast('Recurring updated.');
 }
 function openStopRecur(id){stoppingRecurId=id;openModal('modalStopRecur');}
@@ -1056,6 +1057,59 @@ function autoPopulateRecurring(i){
   return changed;
 }
 
+// RECURRING SYNC
+// Where each due date falls in its series. A total is only known with a number of months or an end date.
+function series(t){
+  const list=occurrences(t),at=new Map(list.map((o,i)=>[occKey(t,o.date),{date:o.date,n:t.type==='nTimes'?o.n:i+1}]));
+  return{at,total:t.type==='nTimes'?t.total:t.endDate?list.length:0};
+}
+// Stores "payment n of total" on each recurring bill and its carried-over copies.
+function numberInstallments(){
+  let changed=false;
+  window._recurTemplates.forEach(t=>{
+    const{at,total}=series(t);
+    window._exp.filter(e=>e.recurId===t.id).forEach(e=>{
+      const s=at.get(occKey(t,e.occ||e.date));if(!s)return;
+      window._exp.filter(x=>chainRoot(x)===e.id).forEach(x=>{
+        const n=total?s.n:undefined,of=total||undefined;
+        if(x.recurCount===n&&x.recurTotal===of)return;
+        if(total){x.recurCount=n;x.recurTotal=of;}else{delete x.recurCount;delete x.recurTotal;}
+        changed=true;
+      });
+    });
+  });
+  return changed;
+}
+// After a recurring expense is edited, bills already added follow it. Fully paid ones are history and stay.
+function syncRecurring(t){
+  const{at}=series(t),gone=new Set();
+  window._exp.filter(e=>e.recurId===t.id).forEach(e=>{
+    const chain=window._exp.filter(x=>chainRoot(x)===e.id),paid=chain.reduce((s,x)=>s+(x.paid||0),0);
+    if(+paid.toFixed(2)>=e.amt)return;
+    const s=at.get(occKey(t,e.occ||e.date));
+    if(!s){if(!paid)gone.add(e.id);return;} // no longer on the schedule
+    // A due date you moved by hand stays where you put it
+    if(!e.occ||e.date===e.occ){e.date=s.date;e.occ=s.date;e.pay=payForDate(s.date);}
+    e.amt=Math.max(t.amt,e.paid||0);
+    e.recurType=t.type;
+    if(t.type==='dayOfWeek')e.recurDow=t.dow;else delete e.recurDow;
+    const desc=t.desc+(t.type==='dayOfWeek'?' ('+DAYS[t.dow]+')':'');
+    chain.forEach(x=>{
+      if(x.note!==t.note)delete x.goalId;
+      x.desc=desc+(x.carryover?' (carried over)':'');x.cat=t.cat;x.note=t.note;
+      if(x.carryover)x.originalDate=x.date=e.date;
+    });
+  });
+  window._exp=window._exp.filter(e=>!gone.has(chainRoot(e)));
+}
+// The note shown under a bill: the installment count, then your own note.
+function noteOf(e){
+  if(!e.recurTotal)return e.note||'';
+  // Replaces a count typed by hand, which would otherwise repeat the same number every month
+  const own=/^\s*\d+\s*\/\s*\d+\s*(installments?)?\s*$/i.test(e.note||'')?'':e.note;
+  return e.recurCount+'/'+e.recurTotal+' installment'+(own?' · '+own:'');
+}
+
 // AUTO CARRYOVER EXPENSES — unpaid bills move to the next payday once it has arrived
 function autoCarryoverExpenses(i){
   const id=PAYS[i].id,prevId=PAYS[i-1].id,reached=i<=todayIdx();
@@ -1079,7 +1133,7 @@ function autoCarryoverExpenses(i){
     }
     // Use the original due date so the user always knows when it was first due
     const originalDate=e.originalDate||e.date;
-    window._exp.push({id:uid(),date:originalDate,originalDate,pay:id,desc:e.desc.replace(' (carried over)','')+' (carried over)',amt,cat:e.cat,note:e.note||'',paid:0,carryover:true,carryoverFrom:root,recurId:null,...(e.goalId&&{goalId:e.goalId})});
+    window._exp.push({id:uid(),date:originalDate,originalDate,pay:id,desc:e.desc.replace(' (carried over)','')+' (carried over)',amt,cat:e.cat,note:e.note||'',paid:0,carryover:true,carryoverFrom:root,recurId:null,...(e.recurTotal&&{recurCount:e.recurCount,recurTotal:e.recurTotal}),...(e.goalId&&{goalId:e.goalId})});
     changed=true;
   });
   // A payment already recorded is never thrown away, even if the original moved
@@ -1094,6 +1148,7 @@ function rollForward(){
   const step=i=>{if(i>0)changed=autoCarryoverIncome(i)|changed;changed=autoPopulateRecurring(i)|changed;if(i>0)changed=autoCarryoverExpenses(i)|changed;};
   for(let i=0;i<=last;i++)step(i);
   if(cur>last)step(cur); // a payday still ahead
+  changed=numberInstallments()|changed;
   if(changed)save();
 }
 
@@ -1143,9 +1198,8 @@ function renderFixed(){
       let b='';if(e.carryover)b+='<span class="carryover-note">↩</span>';
       if(e.recurType==='everyMonth')b+='<span class="recur-badge">↻</span>';
       if(e.recurType==='dayOfWeek')b+='<span class="recur-badge">↻'+DAYS[e.recurDow].slice(0,3)+'</span>';
-      if(e.recurType==='nTimes')b+='<span class="counter-badge">'+e.recurCount+'/'+e.recurTotal+'</span>';
       if(isOD&&status!=='full')b+='<span class="overdue-flag">⚠</span>';
-      return'<tr class="'+(e.carryover?'carryover ':'')+(isOD&&status!=='full'?'overdue-row':'')+'"><td style="font-size:12px;color:var(--text-muted);">'+fmtD(e.date)+'</td><td><span style="font-weight:500;">'+e.desc+'</span>'+b+(e.note?'<div style="font-size:11px;color:var(--text-faint);margin-top:1px;">'+e.note+'</div>':'')+'</td><td>'+ctag(e.cat)+'</td><td class="text-right mono">'+fmt(e.amt)+'</td><td class="text-right"><input class="paid-input" type="number" min="0" max="'+e.amt+'" step="0.01" value="'+(e.paid||'')+'" placeholder="0.00" onchange="updatePaid(\''+e.id+'\',this.value)"></td><td class="text-right"><span class="mono" style="color:'+(rem>0?'var(--red-text)':'var(--green-text)')+';">'+(rem>0?fmt(rem):'—')+'</span></td><td class="text-center"><span class="pill pill-'+(isOD&&status!=='full'?'overdue':status)+'">'+sLabel+'</span></td><td style="white-space:nowrap;"><button class="btn-icon edit" onclick="openEditFixed(\''+e.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteFixedExpense(\''+e.id+'\')" title="Delete">×</button></td></tr>';
+      return'<tr class="'+(e.carryover?'carryover ':'')+(isOD&&status!=='full'?'overdue-row':'')+'"><td style="font-size:12px;color:var(--text-muted);">'+fmtD(e.date)+'</td><td><span style="font-weight:500;">'+e.desc+'</span>'+b+(noteOf(e)?'<div style="font-size:11px;color:var(--text-faint);margin-top:1px;">'+noteOf(e)+'</div>':'')+'</td><td>'+ctag(e.cat)+'</td><td class="text-right mono">'+fmt(e.amt)+'</td><td class="text-right"><input class="paid-input" type="number" min="0" max="'+e.amt+'" step="0.01" value="'+(e.paid||'')+'" placeholder="0.00" onchange="updatePaid(\''+e.id+'\',this.value)"></td><td class="text-right"><span class="mono" style="color:'+(rem>0?'var(--red-text)':'var(--green-text)')+';">'+(rem>0?fmt(rem):'—')+'</span></td><td class="text-center"><span class="pill pill-'+(isOD&&status!=='full'?'overdue':status)+'">'+sLabel+'</span></td><td style="white-space:nowrap;"><button class="btn-icon edit" onclick="openEditFixed(\''+e.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteFixedExpense(\''+e.id+'\')" title="Delete">×</button></td></tr>';
     }).join('');
     document.getElementById('ftDue').textContent=fmt(tDue);document.getElementById('ftPaid').textContent=fmt(tPaid);
     const rem=tDue-tPaid;const ftb=document.getElementById('ftBal');ftb.textContent=fmt(rem);ftb.style.color=rem>0?'var(--red-text)':'var(--green-text)';
@@ -1155,7 +1209,7 @@ function renderFixed(){
   if(!pt.length){cardList.innerHTML='<div style="text-align:center;color:var(--text-faint);padding:2rem;font-size:13px;">No fixed expenses on this tab.</div>';footer.classList.remove('visible');}
   else{
     let tD=0,tP=0;
-    cardList.innerHTML=pt.map(e=>{tD+=e.amt;tP+=(e.paid||0);const rem=+(e.amt-(e.paid||0)).toFixed(2),isOD=e.date&&e.date<td&&rem>0;const status=e.paid>=e.amt?'full':e.paid>0?'partial':'unpaid';const sLabel=isOD&&status!=='full'?'Overdue':status==='full'?'Fully paid':status==='partial'?'Partial':'Unpaid';return'<div class="entry-card '+(e.carryover?'carryover ':'')+(isOD&&status!=='full'?'overdue-row':'')+'"><div class="entry-card-top"><span class="entry-card-desc">'+e.desc+(e.carryover?'&nbsp;<span class="carryover-note">↩</span>':'')+'</span><span class="entry-card-amt" style="color:var(--red-text);">'+fmt(e.amt)+'</span></div><div class="entry-card-meta"><span class="entry-card-date">'+fmtD(e.date)+'</span>'+ctag(e.cat)+'<span class="pill pill-'+(isOD&&status!=='full'?'overdue':status)+'">'+sLabel+'</span>'+(isOD?'<span class="overdue-flag">⚠</span>':'')+'</div><div class="entry-card-actions"><span style="font-size:12px;color:var(--text-muted);">Paid:</span><input class="paid-input-mobile" type="number" min="0" max="'+e.amt+'" step="0.01" value="'+(e.paid||'')+'" placeholder="0.00" onchange="updatePaid(\''+e.id+'\',this.value)"><span style="font-size:12px;color:'+(rem>0?'var(--red-text)':'var(--green-text)')+';">Bal: '+(rem>0?fmt(rem):'—')+'</span><button class="btn-icon edit" onclick="openEditFixed(\''+e.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteFixedExpense(\''+e.id+'\')" title="Delete">×</button></div>'+(e.note?'<div class="entry-card-note">'+e.note+'</div>':'')+'</div>';}).join('');
+    cardList.innerHTML=pt.map(e=>{tD+=e.amt;tP+=(e.paid||0);const rem=+(e.amt-(e.paid||0)).toFixed(2),isOD=e.date&&e.date<td&&rem>0;const status=e.paid>=e.amt?'full':e.paid>0?'partial':'unpaid';const sLabel=isOD&&status!=='full'?'Overdue':status==='full'?'Fully paid':status==='partial'?'Partial':'Unpaid';return'<div class="entry-card '+(e.carryover?'carryover ':'')+(isOD&&status!=='full'?'overdue-row':'')+'"><div class="entry-card-top"><span class="entry-card-desc">'+e.desc+(e.carryover?'&nbsp;<span class="carryover-note">↩</span>':'')+'</span><span class="entry-card-amt" style="color:var(--red-text);">'+fmt(e.amt)+'</span></div><div class="entry-card-meta"><span class="entry-card-date">'+fmtD(e.date)+'</span>'+ctag(e.cat)+'<span class="pill pill-'+(isOD&&status!=='full'?'overdue':status)+'">'+sLabel+'</span>'+(isOD?'<span class="overdue-flag">⚠</span>':'')+'</div><div class="entry-card-actions"><span style="font-size:12px;color:var(--text-muted);">Paid:</span><input class="paid-input-mobile" type="number" min="0" max="'+e.amt+'" step="0.01" value="'+(e.paid||'')+'" placeholder="0.00" onchange="updatePaid(\''+e.id+'\',this.value)"><span style="font-size:12px;color:'+(rem>0?'var(--red-text)':'var(--green-text)')+';">Bal: '+(rem>0?fmt(rem):'—')+'</span><button class="btn-icon edit" onclick="openEditFixed(\''+e.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteFixedExpense(\''+e.id+'\')" title="Delete">×</button></div>'+(noteOf(e)?'<div class="entry-card-note">'+noteOf(e)+'</div>':'')+'</div>';}).join('');
     footer.classList.add('visible');document.getElementById('mftDue').textContent=fmt(tD);document.getElementById('mftPaid').textContent=fmt(tP);
     const r=tD-tP;document.getElementById('mftBal').textContent=fmt(r);document.getElementById('mftBal').style.color=r>0?'var(--red-text)':'var(--green-text)';
   }
@@ -1207,7 +1261,7 @@ function renderCatBreakdown(entries,type){
   if(!sorted.length){card.style.display='none';updateBreakdownGrid();return;}
   card.style.display='block';
   const max=sorted[0][1]||1;
-  rowsEl.innerHTML=sorted.map(([cat,amt])=>{const c=catColor(cat).split('|');return'<div class="cat-row-item"><span class="cat-row-label">'+esc(cat)+'</span><div class="cat-row-bar-wrap"><div class="cat-row-bar" style="width:'+Math.round((amt/max)*100)+'%;background:'+c[1]+'40;border:1px solid '+c[1]+'60;"></div></div><span class="cat-row-amt">'+fmt(amt)+'</span></div>';}).join('');
+  rowsEl.innerHTML=sorted.map(([cat,amt])=>{const c=catColor(cat).split('|');return'<div class="cat-row-item"><div class="cat-row-head"><span class="cat-row-label">'+esc(cat)+'</span><span class="cat-row-amt">'+fmt(amt)+'</span></div><div class="cat-row-bar-wrap"><div class="cat-row-bar" style="width:'+Math.round((amt/max)*100)+'%;background:'+c[1]+'40;border:1px solid '+c[1]+'60;"></div></div></div>';}).join('');
   updateBreakdownGrid();
 }
 function updateBreakdownGrid(){
@@ -1338,7 +1392,7 @@ function renderYearly(){
 // EXPORT
 function exportCSV(){
   const rows=[['Type','Date','Description','Category','Notes','Amount Due','Amount Paid','Remaining','Status']];
-  getMonthFixed().forEach(e=>{const rem=+(e.amt-(e.paid||0)).toFixed(2);const s=e.paid>=e.amt?'Fully Paid':e.paid>0?'Partial':'Unpaid';rows.push(['Fixed',e.date,e.desc,e.cat,e.note||'',e.amt.toFixed(2),(e.paid||0).toFixed(2),rem.toFixed(2),s]);});
+  getMonthFixed().forEach(e=>{const rem=+(e.amt-(e.paid||0)).toFixed(2);const s=e.paid>=e.amt?'Fully Paid':e.paid>0?'Partial':'Unpaid';rows.push(['Fixed',e.date,e.desc,e.cat,noteOf(e),e.amt.toFixed(2),(e.paid||0).toFixed(2),rem.toFixed(2),s]);});
   rows.push([]);rows.push(['--- Daily Spending ---']);
   getMonthDaily().forEach(d=>rows.push(['Daily',d.date,d.desc,d.cat,d.note||'','',d.amt.toFixed(2),'','Paid']));
   rows.push([]);rows.push(['--- Income ---']);
