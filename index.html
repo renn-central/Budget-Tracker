@@ -1360,7 +1360,8 @@ function personClass(n){return FAMILY.includes(n)?'wk-person p-'+n.toLowerCase()
 function changeWeekMonth(d){const m=wkMonth+d;if(m<0||m>11)return;wkMonth=m;renderWeeklyPage();}
 // Entries you typed yourself that would count the same money a second time.
 function weeklyDoubles(){
-  const re=/surallah|weekly budget/i;
+  // The full name only: other Surallah bills, like water, are different money.
+  const re=/surallah\s+weekly\s+budget|home\s+weekly\s+budget|weekly\s+home\s+budget/i;
   const rec=window._recurTemplates.filter(t=>!t.stopped&&re.test(t.desc)).map(t=>'"'+t.desc+'" on the Recurring tab');
   const own=window._exp.filter(e=>!weekOf(e)&&!e.recurId&&!e.carryover&&payOf(e)&&re.test(e.desc)).map(e=>'"'+e.desc+'" due '+fmtD(e.date)+' ('+fmt(e.amt)+')');
   return[...rec,...own];
