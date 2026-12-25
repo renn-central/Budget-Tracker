@@ -28,7 +28,7 @@ Bills and daily spending go to the tab that their date falls in. Unpaid bills an
 
 Saving a change on the Recurring tab also updates the bills already added that are not fully paid. Fully paid bills stay as they were.
 
-A recurring expense with a number of months or an end date shows its count under each bill, such as "1/5 installment".
+A recurring **Loan** expense with a number of months or an end date shows its count under each bill, such as "1/5 installment".
 
 ## Savings
 
