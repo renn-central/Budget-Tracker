@@ -264,7 +264,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .wk-sub{font-size:11px;color:var(--text-faint);margin-top:2px;}
 .wk-link{background:none;border:none;padding:0;color:var(--blue-text);font:inherit;text-decoration:underline;cursor:pointer;}
 .wk-warn{background:var(--amber-bg);border:1px solid var(--amber-dim);color:var(--amber-text);border-radius:12px;padding:.8rem 1.1rem;margin-bottom:1.25rem;font-size:12px;line-height:1.5;}
-.wk-sum-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:center;}
+.wk-sum-row{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:center;}
 .wk-sum-row>span:not(:first-child){text-align:right;}
 .wk-sum-head{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
 
@@ -1359,17 +1359,17 @@ function renderWeeklyPage(){
   }).join('');
   renderWeeklySummary();
 }
-// Settled weeks count as contributed; assigned weeks not yet settled are pending.
+// Only settled weeks count as contributed.
 function renderWeeklySummary(){
-  const rows=new Map(FAMILY.map(n=>[n,{done:0,weeks:0,pending:0}]));
+  const rows=new Map(FAMILY.map(n=>[n,{done:0,weeks:0}]));
   WEEKS.forEach(w=>{
-    const r=window._weekly[w];if(!r||!r.who||!(r.amt>0))return;
-    const x=rows.get(r.who)||{done:0,weeks:0,pending:0};rows.set(r.who,x);
-    if(weekSettled(w)){x.done+=r.amt;x.weeks++;}else x.pending+=r.amt;
+    const r=window._weekly[w];if(!r||!r.who||!(r.amt>0)||!weekSettled(w))return;
+    const x=rows.get(r.who)||{done:0,weeks:0};rows.set(r.who,x);
+    x.done+=r.amt;x.weeks++;
   });
-  const line=(name,x,cls)=>'<div class="wk-sum-row"'+(cls||'')+'><span>'+esc(name)+'<div class="wk-sub">'+x.weeks+' week'+(x.weeks===1?'':'s')+' settled</div></span><span class="mono" style="color:var(--green-text);">'+fmt(x.done)+'</span><span class="mono" style="color:var(--amber-text);">'+fmt(x.pending)+'</span></div>';
-  const total=[...rows.values()].reduce((t,x)=>({done:t.done+x.done,weeks:t.weeks+x.weeks,pending:t.pending+x.pending}),{done:0,weeks:0,pending:0});
-  document.getElementById('wkSummary').innerHTML='<div class="wk-sum-row wk-sum-head"><span>Name</span><span>Contributed</span><span>Pending</span></div>'+[...rows].map(([n,x])=>line(n,x)).join('')+line('Total',total,' style="font-weight:700;border-bottom:none;"');
+  const line=(name,x,cls)=>'<div class="wk-sum-row"'+(cls||'')+'><span>'+esc(name)+'<div class="wk-sub">'+x.weeks+' week'+(x.weeks===1?'':'s')+' settled</div></span><span class="mono" style="color:var(--green-text);">'+fmt(x.done)+'</span></div>';
+  const total=[...rows.values()].reduce((t,x)=>({done:t.done+x.done,weeks:t.weeks+x.weeks}),{done:0,weeks:0});
+  document.getElementById('wkSummary').innerHTML='<div class="wk-sum-row wk-sum-head"><span>Name</span><span>Contributed</span></div>'+[...rows].map(([n,x])=>line(n,x)).join('')+line('Total',total,' style="font-weight:700;border-bottom:none;"');
 }
 
 // DAILY
