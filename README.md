@@ -26,6 +26,8 @@ Bills and daily spending go to the tab that their date falls in. Unpaid bills an
 
 ## Recurring expenses
 
+Deleting a recurring expense (×) also removes every bill it added, including past and paid ones. Stop (⏹) ends it and keeps past bills.
+
 Saving a change on the Recurring tab also updates the bills already added that are not fully paid. Fully paid bills stay as they were.
 
 A recurring **Loan** expense with a number of months or an end date shows its count under each bill, such as "1/5 installment".

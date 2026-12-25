@@ -1005,7 +1005,19 @@ function confirmStopRecur(){
   window._exp=window._exp.filter(e=>!(e.recurId===stoppingRecurId&&((payOf(e)>id&&!(e.paid>0))||(dropThis&&payOf(e)===id))));
   save();closeModal('modalStopRecur');render();renderRecurringPage();toast('Recurring stopped.');
 }
-function deleteRecurTemplate(id){if(!confirm('Delete this template? Past entries remain.'))return;window._recurTemplates=window._recurTemplates.filter(t=>t.id!==id);save();renderRecurringPage();toast('Template deleted.');}
+// Deleting takes every bill it added with it, paid or not. Stop is the way to keep them.
+function deleteRecurTemplate(id){
+  const t=window._recurTemplates.find(x=>x.id===id);if(!t)return;
+  const roots=new Set(window._exp.filter(e=>e.recurId===id).map(e=>e.id));
+  const bills=window._exp.filter(e=>roots.has(chainRoot(e))),paid=bills.reduce((s,e)=>s+(e.paid||0),0);
+  let msg='Delete "'+t.desc+'"?';
+  if(bills.length)msg+='\n\nThis also removes '+bills.length+' bill'+(bills.length!==1?'s':'')+' from your tabs, past ones included'+(paid>0?', along with '+fmt(paid)+' recorded as paid. Your balances will change':'')+'.';
+  msg+='\n\nThis cannot be undone.'+(bills.length&&!t.stopped?' To keep past bills, cancel and use Stop (⏹) instead.':'');
+  if(!confirm(msg))return;
+  window._recurTemplates=window._recurTemplates.filter(x=>x.id!==id);
+  window._exp=window._exp.filter(e=>!roots.has(chainRoot(e)));
+  save();render();renderRecurringPage();toast('Recurring expense deleted.');
+}
 function renderRecurringPage(){
   const el=document.getElementById('recurringList');
   if(!window._recurTemplates.length){el.innerHTML='<div style="text-align:center;color:var(--text-faint);padding:2rem 0;font-size:13px;">No recurring expenses yet.</div>';return;}
