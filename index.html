@@ -1067,7 +1067,7 @@ function series(t){
 function numberInstallments(){
   let changed=false;
   window._recurTemplates.forEach(t=>{
-    const{at,total}=series(t);
+    const s0=series(t),at=s0.at,total=/\bloans?\b/i.test(t.cat)?s0.total:0; // only loans are counted
     window._exp.filter(e=>e.recurId===t.id).forEach(e=>{
       const s=at.get(occKey(t,e.occ||e.date));if(!s)return;
       window._exp.filter(x=>chainRoot(x)===e.id).forEach(x=>{
