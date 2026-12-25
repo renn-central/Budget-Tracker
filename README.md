@@ -39,6 +39,7 @@ The Home Weekly tab lists every Sunday of 2027 with who sends the grocery money,
 - A week assigned to you appears in Fixed expenses as "Surallah Weekly Budget", due on that Sunday, under the category Familial Duty. Give the week to someone else and it is removed.
 - Settled on this tab and Paid on the Budget tab are the same thing for your weeks. Other people's weeks never touch your Budget.
 - Deleting your week's expense on the Budget tab keeps your turn in the table, with an "Add back" link.
+- Each person has a color (Karene blue, Mama green, Nestor red, Kenkoi purple, Ruthsen orange), and Pending is yellow.
 - Contribution Summary totals the settled amounts for each person.
 
 ## Savings
