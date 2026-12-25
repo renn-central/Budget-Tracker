@@ -259,8 +259,6 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .wk-table select,.wk-table input{width:100%;font-size:12px;height:31px;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
 .wk-table input[type=number]{text-align:right;font-family:'DM Mono',monospace;}
 .wk-table select.settled{background:var(--green-bg);color:var(--green-text);border-color:var(--green-dim);}
-.wk-table tr.wk-person td{background:var(--pbg);}
-.wk-table tr.wk-person td:first-child{box-shadow:inset 4px 0 0 var(--pc);}
 .wk-table select.wk-person{background:var(--pbg);color:var(--pc);border-color:var(--pc);font-weight:600;}
 .wk-table select.pending{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow);}
 .wk-table select option{background:var(--surface2);color:var(--text);}
@@ -351,8 +349,6 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   .wk-table,.wk-table tbody,.wk-table tr,.wk-table td{display:block;width:auto!important;}
   .wk-table thead{display:none;}
   .wk-table tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:.75rem 1rem;border-bottom:1px solid var(--border);}
-  .wk-table tr.wk-person{background:var(--pbg);box-shadow:inset 4px 0 0 var(--pc);}
-  .wk-table tr.wk-person td:first-child{box-shadow:none;}
   .wk-table td{padding:0;border:none;background:transparent!important;}
   .wk-table td.wk-wide{grid-column:1/-1;}
 }
@@ -1382,7 +1378,7 @@ function renderWeeklyPage(){
     const r=window._weekly[w]||{},done=weekSettled(w),label=weekLabel(w),on=fld=>'aria-label="'+fld+', '+label+'" onchange="setWeek(\''+w+'\',';
     const names=FAMILY.includes(r.who)||!r.who?FAMILY:[...FAMILY,r.who];
     const off=r.who===ME&&r.off?'<div class="wk-sub">Not on your Budget · <button class="wk-link" onclick="addBackWeek(\''+w+'\')">Add back</button></div>':'';
-    return'<tr class="'+personClass(r.who)+'"><td class="wk-wide"><div class="wk-week">'+label+'</div>'+off+'</td>'
+    return'<tr><td class="wk-wide"><div class="wk-week">'+label+'</div>'+off+'</td>'
       +'<td><select class="'+personClass(r.who)+'" '+on('Assigned')+'\'who\',this.value)">'+opt('','— Not set —',r.who||'')+names.map(n=>opt(esc(n),esc(n)+(n===ME?' (me)':''),esc(r.who||''))).join('')+'</select></td>'
       +'<td><input type="number" min="0" step="0.01" placeholder="₱" value="'+(r.amt>0?r.amt:'')+'" '+on('Amount')+'\'amt\',this.value)"></td>'
       +'<td><select class="'+(done?'settled':'pending')+'" '+on('Status')+'\'done\',this.value)">'+opt('0','Pending',done?'1':'0')+opt('1','Settled',done?'1':'0')+'</select></td>'
