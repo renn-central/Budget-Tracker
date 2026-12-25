@@ -259,7 +259,20 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .wk-table select,.wk-table input{width:100%;font-size:12px;height:31px;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
 .wk-table input[type=number]{text-align:right;font-family:'DM Mono',monospace;}
 .wk-table select.settled{background:var(--green-bg);color:var(--green-text);border-color:var(--green-dim);}
-.wk-table tr.mine td{background:var(--blue-bg);}
+.wk-table tr.wk-person td{background:var(--pbg);}
+.wk-table tr.wk-person td:first-child{box-shadow:inset 4px 0 0 var(--pc);}
+.wk-table select.wk-person{background:var(--pbg);color:var(--pc);border-color:var(--pc);font-weight:600;}
+.wk-table select.pending{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow);}
+.wk-table select option{background:var(--surface2);color:var(--text);}
+.p-karene{--pc:var(--blue);--pbg:var(--blue-bg);}
+.p-mama{--pc:var(--green);--pbg:var(--green-bg);}
+.p-nestor{--pc:var(--red);--pbg:var(--red-bg);}
+.p-kenkoi{--pc:var(--purple);--pbg:var(--purple-bg);}
+.p-ruthsen{--pc:var(--orange);--pbg:var(--orange-bg);}
+.wk-name{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--pc);}
+.wk-name::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--pc);}
+[data-theme="dark"]{--yellow:#f5d90a;--yellow-bg:#2b2605;--orange:#ff8c3a;--orange-bg:#331a08;}
+[data-theme="light"]{--yellow:#6e5a00;--yellow-bg:#fff0a0;--orange:#b84a00;--orange-bg:#ffe6d1;}
 .wk-week{font-weight:600;white-space:nowrap;}
 .wk-sub{font-size:11px;color:var(--text-faint);margin-top:2px;}
 .wk-link{background:none;border:none;padding:0;color:var(--blue-text);font:inherit;text-decoration:underline;cursor:pointer;}
@@ -338,7 +351,8 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   .wk-table,.wk-table tbody,.wk-table tr,.wk-table td{display:block;width:auto!important;}
   .wk-table thead{display:none;}
   .wk-table tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:.75rem 1rem;border-bottom:1px solid var(--border);}
-  .wk-table tr.mine{background:var(--blue-bg);}
+  .wk-table tr.wk-person{background:var(--pbg);box-shadow:inset 4px 0 0 var(--pc);}
+  .wk-table tr.wk-person td:first-child{box-shadow:none;}
   .wk-table td{padding:0;border:none;background:transparent!important;}
   .wk-table td.wk-wide{grid-column:1/-1;}
 }
@@ -1347,6 +1361,8 @@ function setWeek(w,field,value){
   save();render();renderWeeklyPage();
 }
 function addBackWeek(w){const r=window._weekly[w];if(!r)return;delete r.off;save();render();renderWeeklyPage();toast('Back on your Budget.');}
+// Each person has their own color, set in the styles by these names.
+function personClass(n){return FAMILY.includes(n)?'wk-person p-'+n.toLowerCase():'';}
 function changeWeekMonth(d){const m=wkMonth+d;if(m<0||m>11)return;wkMonth=m;renderWeeklyPage();}
 // Entries you typed yourself that would count the same money a second time.
 function weeklyDoubles(){
@@ -1366,10 +1382,10 @@ function renderWeeklyPage(){
     const r=window._weekly[w]||{},done=weekSettled(w),label=weekLabel(w),on=fld=>'aria-label="'+fld+', '+label+'" onchange="setWeek(\''+w+'\',';
     const names=FAMILY.includes(r.who)||!r.who?FAMILY:[...FAMILY,r.who];
     const off=r.who===ME&&r.off?'<div class="wk-sub">Not on your Budget · <button class="wk-link" onclick="addBackWeek(\''+w+'\')">Add back</button></div>':'';
-    return'<tr class="'+(r.who===ME?'mine':'')+'"><td class="wk-wide"><div class="wk-week">'+label+'</div>'+off+'</td>'
-      +'<td><select '+on('Assigned')+'\'who\',this.value)">'+opt('','— Not set —',r.who||'')+names.map(n=>opt(esc(n),esc(n)+(n===ME?' (me)':''),esc(r.who||''))).join('')+'</select></td>'
+    return'<tr class="'+personClass(r.who)+'"><td class="wk-wide"><div class="wk-week">'+label+'</div>'+off+'</td>'
+      +'<td><select class="'+personClass(r.who)+'" '+on('Assigned')+'\'who\',this.value)">'+opt('','— Not set —',r.who||'')+names.map(n=>opt(esc(n),esc(n)+(n===ME?' (me)':''),esc(r.who||''))).join('')+'</select></td>'
       +'<td><input type="number" min="0" step="0.01" placeholder="₱" value="'+(r.amt>0?r.amt:'')+'" '+on('Amount')+'\'amt\',this.value)"></td>'
-      +'<td><select class="'+(done?'settled':'')+'" '+on('Status')+'\'done\',this.value)">'+opt('0','Pending',done?'1':'0')+opt('1','Settled',done?'1':'0')+'</select></td>'
+      +'<td><select class="'+(done?'settled':'pending')+'" '+on('Status')+'\'done\',this.value)">'+opt('0','Pending',done?'1':'0')+opt('1','Settled',done?'1':'0')+'</select></td>'
       +'<td class="wk-wide"><input type="text" placeholder="Notes" value="'+esc(r.note||'')+'" '+on('Notes')+'\'note\',this.value)"></td></tr>';
   }).join('');
   renderWeeklySummary();
@@ -1382,7 +1398,7 @@ function renderWeeklySummary(){
     const x=rows.get(r.who)||{done:0,weeks:0};rows.set(r.who,x);
     x.done+=r.amt;x.weeks++;
   });
-  const line=(name,x,cls)=>'<div class="wk-sum-row"'+(cls||'')+'><span>'+esc(name)+'<div class="wk-sub">'+x.weeks+' week'+(x.weeks===1?'':'s')+' settled</div></span><span class="mono" style="color:var(--green-text);">'+fmt(x.done)+'</span></div>';
+  const line=(name,x,cls)=>'<div class="wk-sum-row"'+(cls||'')+'><span><span class="'+(FAMILY.includes(name)?'wk-name p-'+name.toLowerCase():'')+'">'+esc(name)+'</span><div class="wk-sub">'+x.weeks+' week'+(x.weeks===1?'':'s')+' settled</div></span><span class="mono" style="color:var(--green-text);">'+fmt(x.done)+'</span></div>';
   const total=[...rows.values()].reduce((t,x)=>({done:t.done+x.done,weeks:t.weeks+x.weeks}),{done:0,weeks:0});
   document.getElementById('wkSummary').innerHTML='<div class="wk-sum-row wk-sum-head"><span>Name</span><span>Contributed</span></div>'+[...rows].map(([n,x])=>line(n,x)).join('')+line('Total',total,' style="font-weight:700;border-bottom:none;"');
 }
