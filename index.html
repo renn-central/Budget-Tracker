@@ -254,6 +254,20 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .ledger-src{display:inline-block;font-size:10px;color:var(--text-faint);border:1px solid var(--border);border-radius:4px;padding:0 5px;margin-left:6px;}
 .pick-goal{font-size:12px;height:28px;margin-left:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
 
+/* HOME WEEKLY PAGE */
+.wk-table td{padding:8px 10px;}
+.wk-table select,.wk-table input{width:100%;font-size:12px;height:31px;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
+.wk-table input[type=number]{text-align:right;font-family:'DM Mono',monospace;}
+.wk-table select.settled{background:var(--green-bg);color:var(--green-text);border-color:var(--green-dim);}
+.wk-table tr.mine td{background:var(--blue-bg);}
+.wk-week{font-weight:600;white-space:nowrap;}
+.wk-sub{font-size:11px;color:var(--text-faint);margin-top:2px;}
+.wk-link{background:none;border:none;padding:0;color:var(--blue-text);font:inherit;text-decoration:underline;cursor:pointer;}
+.wk-warn{background:var(--amber-bg);border:1px solid var(--amber-dim);color:var(--amber-text);border-radius:12px;padding:.8rem 1.1rem;margin-bottom:1.25rem;font-size:12px;line-height:1.5;}
+.wk-sum-row{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:center;}
+.wk-sum-row>span:not(:first-child){text-align:right;}
+.wk-sum-head{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
+
 /* CATEGORIES PAGE */
 .cats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;}
 .cat-edit-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);min-height:44px;}
@@ -319,6 +333,15 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   .year-summary{grid-template-columns:1fr 1fr;}.highlights{grid-template-columns:1fr;}.section-head{flex-direction:column;align-items:flex-start;}.form-grid{grid-template-columns:1fr 1fr!important;}.calc-body{flex-direction:column;gap:10px;}.calc-vdiv{display:none;}
   .tbl-wrap{display:none;}.entry-list{display:block;}.mobile-footer.visible{display:block;}
 }
+@media(max-width:640px){
+  .wk-card .tbl-wrap{display:block;}
+  .wk-table,.wk-table tbody,.wk-table tr,.wk-table td{display:block;width:auto!important;}
+  .wk-table thead{display:none;}
+  .wk-table tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:.75rem 1rem;border-bottom:1px solid var(--border);}
+  .wk-table tr.mine{background:var(--blue-bg);}
+  .wk-table td{padding:0;border:none;background:transparent!important;}
+  .wk-table td.wk-wide{grid-column:1/-1;}
+}
 @media(max-width:400px){.header-right .btn-sm:not(#signOutBtn){display:none;}.mnav-label{min-width:120px;font-size:14px;}}
 </style>
 </head>
@@ -350,6 +373,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 </header>
 <div class="nav-tabs">
   <button class="nav-tab active" onclick="showPage('main')">📊 Budget</button>
+  <button class="nav-tab" onclick="showPage('weekly')">🛒 Home Weekly</button>
   <button class="nav-tab" onclick="showPage('recurring')">🔁 Recurring</button>
   <button class="nav-tab" onclick="showPage('savings')">🏦 Savings</button>
   <button class="nav-tab" onclick="showPage('yearly')">📅 Yearly</button>
@@ -500,6 +524,31 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
     <input type="file" id="restoreFile" accept=".json,application/json" onchange="chooseRestoreFile(this)" hidden>
     <button class="btn-sm" onclick="exportCSV()">Export this tab (CSV)</button>
     <button class="btn-sm" style="color:var(--red-text);border-color:var(--red-dim);" onclick="openEraseAll()">Erase everything…</button>
+  </div>
+</div>
+
+<!-- ══ HOME WEEKLY ══ -->
+<div class="page" id="page-weekly">
+  <div style="margin-bottom:1.25rem;"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">🛒 Home Weekly Budget</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Grocery money sent home every Sunday. Your weeks show up in Fixed expenses, due on that Sunday.</div></div>
+  <div id="wkWarn"></div>
+  <div class="month-bar">
+    <div class="month-nav">
+      <button class="mnav-btn" id="wkPrevBtn" aria-label="Previous month" onclick="changeWeekMonth(-1)">&#8249;</button>
+      <span class="mnav-label" id="wkMonthLabel">—</span>
+      <button class="mnav-btn" id="wkNextBtn" aria-label="Next month" onclick="changeWeekMonth(1)">&#8250;</button>
+    </div>
+  </div>
+  <div class="section-card wk-card">
+    <div class="tbl-wrap">
+      <table class="wk-table">
+        <thead><tr><th style="width:125px;">Week</th><th style="width:150px;">Assigned</th><th style="width:115px;" class="text-right">Amount (₱)</th><th style="width:120px;">Status</th><th style="min-width:160px;">Notes</th></tr></thead>
+        <tbody id="wkTable"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="cat-breakdown-card">
+    <div class="card-title-bold">Contribution Summary · 2027</div>
+    <div id="wkSummary"></div>
   </div>
 </div>
 
@@ -757,7 +806,7 @@ async function load(){
   gate('Loading your data…',{spinner:true});
   try{
     const s=await getDoc(window._docRef);const d=s.exists()?s.data():{};
-    window._inc=d.incomes||[];window._exp=d.expenses||[];window._daily=d.daily||[];window._goals=d.goals||[];window._notes=d.notes||{};window._lastExport=d.lastExport||0;window._recurTemplates=d.recurTemplates||[];window._cats=normCats(d.categories);
+    window._inc=d.incomes||[];window._exp=d.expenses||[];window._daily=d.daily||[];window._goals=d.goals||[];window._notes=d.notes||{};window._lastExport=d.lastExport||0;window._recurTemplates=d.recurTemplates||[];window._cats=normCats(d.categories);window._weekly=d.weekly||{};
   }catch(e){
     console.error(e);
     // Never start the app on a failed load: the next save would overwrite the stored data with nothing.
@@ -781,13 +830,13 @@ onAuthStateChanged(auth,user=>{
 // Replaces the stored data first; memory changes only once that succeeded.
 window._replaceCloud=async data=>{
   if(!loaded)throw new Error('not loaded');
-  const next={incomes:data.incomes,expenses:data.expenses,daily:data.daily,goals:data.goals,notes:data.notes,lastExport:Date.now(),recurTemplates:data.recurTemplates,categories:data.categories?normCats(data.categories):window._cats};
+  const next={incomes:data.incomes,expenses:data.expenses,daily:data.daily,goals:data.goals,notes:data.notes,lastExport:Date.now(),recurTemplates:data.recurTemplates,categories:data.categories?normCats(data.categories):window._cats,weekly:data.weekly||window._weekly};
   window._setSyncing();
   try{await setDoc(window._docRef,next);}catch(e){window._setSyncError();throw e;}
-  window._inc=next.incomes;window._exp=next.expenses;window._daily=next.daily;window._goals=next.goals;window._notes=next.notes;window._lastExport=next.lastExport;window._recurTemplates=next.recurTemplates;window._cats=next.categories;
+  window._inc=next.incomes;window._exp=next.expenses;window._daily=next.daily;window._goals=next.goals;window._notes=next.notes;window._lastExport=next.lastExport;window._recurTemplates=next.recurTemplates;window._cats=next.categories;window._weekly=next.weekly;
   window._setSynced();
 };
-window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates,categories:window._cats});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
+window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates,categories:window._cats,weekly:window._weekly});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
 </script>
 
 <script>
@@ -836,7 +885,7 @@ function payOf(e){return e.pay||(e.carryover||e.isCarryover?null:payForDate(e.da
 function payLabel(id){const p=PAYS.find(x=>x.id===id);return p.tab==='start'?'Dec 30 pay':fmtD(id);}
 // Index of the latest payday reached: -1 before 2027.
 function todayIdx(){const t=today();return PAYS.findLastIndex(p=>p.id<=t);}
-window._inc=[];window._exp=[];window._daily=[];window._goals=[];window._notes={};window._lastExport=0;window._recurTemplates=[];window._cats=normCats();
+window._inc=[];window._exp=[];window._daily=[];window._goals=[];window._notes={};window._lastExport=0;window._recurTemplates=[];window._cats=normCats();window._weekly={};
 let cur=Math.max(0,todayIdx()); // index into PAYS
 let editingIncId=null,editingFixId=null,editingDailyId=null,editingGoalId=null,editingRecurId=null,stoppingRecurId=null;
 let expandedMonths=new Set();
@@ -856,7 +905,7 @@ function incomeDefaultDate(){return cur===0?FIRST_PAY:period().id;}
 function validIncomeDate(ds){return!!ds&&ds>=FIRST_PAY&&ds<=YEAR+'-12-31';}
 // Today if it falls in the open tab, otherwise that tab's payday.
 function defaultDate(){const t=today();return payForDate(t)===period().id?t:period().id;}
-function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');const i={main:0,recurring:1,savings:2,yearly:3,categories:4};document.querySelectorAll('.nav-tab')[i[n]].classList.add('active');if(n==='yearly')renderYearly();if(n==='savings'){openCalc();renderSavingsPage();}if(n==='categories'){editingCat=null;renderCategoriesPage();}if(n==='recurring')renderRecurringPage();}
+function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');const i={main:0,weekly:1,recurring:2,savings:3,yearly:4,categories:5};document.querySelectorAll('.nav-tab')[i[n]].classList.add('active');if(n==='yearly')renderYearly();if(n==='savings'){openCalc();renderSavingsPage();}if(n==='categories'){editingCat=null;renderCategoriesPage();}if(n==='recurring')renderRecurringPage();if(n==='weekly'){wkMonth=period().m;renderWeeklyPage();}}
 function goPay(i){cur=i;setDateDefaults();['fixedForm','dailyForm'].forEach(id=>document.getElementById(id).classList.remove('open'));render();}
 // Month arrows keep you on the same 15th or 30th tab.
 function changeMonth(d){const m=period().m+d;if(m<0||m>11)return;const tab=period().tab==='30'?'30':'15';goPay(PAYS.findIndex(p=>p.m===m&&p.tab===tab));}
@@ -1158,6 +1207,7 @@ function rollForward(){
   const last=Math.min(cur,Math.max(0,todayIdx()));
   let changed=false;
   const step=i=>{if(i>0)changed=autoCarryoverIncome(i)|changed;changed=autoPopulateRecurring(i)|changed;if(i>0)changed=autoCarryoverExpenses(i)|changed;};
+  changed=syncWeekly()|changed;
   for(let i=0;i<=last;i++)step(i);
   if(cur>last)step(cur); // a payday still ahead
   changed=numberInstallments()|changed;
@@ -1183,6 +1233,8 @@ function rememberRemoval(e){
     if(src)src.noCarry=true;
     return;
   }
+  const week=weekOf(e);
+  if(week){const r=window._weekly[week];if(r){r.off=true;r.done=(e.paid||0)>=e.amt;}return;}
   const t=e.recurId&&window._recurTemplates.find(x=>x.id===e.recurId);
   if(!t)return;
   t.skipped=[...new Set([...(t.skipped||[]),occKey(t,e.occ||e.date)])];
@@ -1192,7 +1244,7 @@ function openEditFixed(id){const e=window._exp.find(x=>x.id===id);if(!e)return;e
 function saveFixedEdit(){const e=window._exp.find(x=>x.id===editingFixId);if(!e)return;const desc=document.getElementById('mfDesc').value.trim(),amt=parseFloat(document.getElementById('mfAmt').value),paid=parseFloat(document.getElementById('mfPaid').value)||0;if(!desc||isNaN(amt)||amt<=0){toast('Fill in required fields.');return;}const date=document.getElementById('mfDate').value;if(!validDate(date)){toast('Pick a date in 2027.');return;}if(!e.carryover){if(e.recurId&&!e.occ)e.occ=e.date;e.pay=payForDate(date);}e.date=date;e.desc=desc;e.amt=amt;e.paid=Math.min(paid,amt);
   const cat=document.getElementById('mfCat').value,note=document.getElementById('mfNote').value.trim();
   // A new category or note applies to the carried-over copies too, so they land in the same goal.
-  if(cat!==e.cat||note!==(e.note||''))window._exp.filter(x=>chainRoot(x)===chainRoot(e)).forEach(x=>{x.cat=cat;x.note=note;delete x.goalId;});save();render();closeModal('modalFixed');toast('Updated.');}
+  if(cat!==e.cat||note!==(e.note||''))window._exp.filter(x=>chainRoot(x)===chainRoot(e)).forEach(x=>{x.cat=cat;x.note=note;delete x.goalId;});pullWeek(e);save();render();closeModal('modalFixed');toast('Updated.');}
 function updatePaid(id,val){const e=window._exp.find(x=>x.id===id);if(!e)return;e.paid=Math.min(parseFloat(val)||0,e.amt);save();renderFixed();renderSummary();if(e.cat==='Savings'&&e.paid>=e.amt)savingsToast(e);}
 function getMonthFixed(){return window._exp.filter(e=>payOf(e)===period().id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
 function renderFixed(){
@@ -1227,6 +1279,109 @@ function renderFixed(){
   }
   // Fixed category breakdown
   renderCatBreakdown(pt,'fixed');
+}
+
+// HOME WEEKLY BUDGET — one row per Sunday of 2027. Only your own weeks become fixed expenses.
+const ME='Karene',FAMILY=[ME,'Mama','Nestor','Kenkoi','Ruthsen'],WEEK_DESC='Surallah Weekly Budget',WEEK_AMT=3000;
+const WEEKS=[];
+for(let d=new Date(YEAR,0,3);d.getFullYear()===YEAR;d.setDate(d.getDate()+7))WEEKS.push(ymd(d));
+let wkMonth=0;
+// The week an expense (or its carried-over copy) came from, or null.
+function weekOf(e){const root=chainRoot(e);return root.startsWith('wk_')?root.slice(3):null;}
+function weekChain(w){return window._exp.filter(e=>chainRoot(e)==='wk_'+w);}
+function weekSettled(w){
+  const r=window._weekly[w]||{},chain=weekChain(w);
+  return chain.length?chain.some(e=>(e.paid||0)>=e.amt):!!r.done;
+}
+function weekLabel(w){const a=new Date(w+'T00:00:00'),b=new Date(a);b.setDate(a.getDate()+6);return fmtD(w)+' – '+(a.getMonth()===b.getMonth()?b.getDate():fmtD(ymd(b)));}
+// Adds your weeks to the Budget and takes off the ones that are no longer yours.
+function syncWeekly(){
+  let changed=false;
+  Object.entries(window._weekly).forEach(([w,r])=>{
+    const chain=weekChain(w);
+    if(r.who!==ME||r.off||!(r.amt>0)){
+      if(!chain.length)return;
+      window._exp=window._exp.filter(e=>chainRoot(e)!=='wk_'+w);changed=true;return;
+    }
+    if(chain.some(e=>e.id==='wk_'+w))return;
+    const cat=window._cats.fixed.includes('Family Responsibility')?'Family Responsibility':'Other';
+    window._exp.push({id:'wk_'+w,date:w,pay:payForDate(w),desc:WEEK_DESC,amt:r.amt,cat,note:r.note||'',paid:r.done?r.amt:0,carryover:false,carryoverFrom:null,recurId:null});
+    changed=true;
+  });
+  return changed;
+}
+// Keeps the weekly row in step with a change made on the Budget tab.
+function pullWeek(e){
+  const w=weekOf(e),r=w&&window._weekly[w];if(!r)return;
+  r.note=e.note||'';
+  if(!e.carryover)r.amt=e.amt;
+}
+function lastAmount(){const w=WEEKS.findLast(w=>window._weekly[w]&&window._weekly[w].amt>0);return w?window._weekly[w].amt:WEEK_AMT;}
+function setWeek(w,field,value){
+  const r=window._weekly[w]||{who:'',amt:null,done:false,note:''},root=weekChain(w).find(e=>e.id==='wk_'+w);
+  if(field==='who'){
+    if(r.who===ME&&value!==ME){
+      const paid=weekChain(w).reduce((s,e)=>s+(e.paid||0),0);
+      if(paid>0&&!confirm(fmt(paid)+' is recorded as paid on your Budget for this week. Remove it?')){renderWeeklyPage();return;}
+      if(weekChain(w).length)r.done=false;
+    }
+    r.who=value;delete r.off;
+    if(value&&!(r.amt>0))r.amt=lastAmount();
+  }else if(field==='amt'){
+    const amt=parseFloat(value);
+    if(!(amt>0)){if(r.who){toast('Enter an amount above zero.');renderWeeklyPage();return;}r.amt=null;}
+    else{r.amt=amt;if(root){root.amt=amt;root.paid=Math.min(root.paid||0,amt);}}
+  }else if(field==='done'){
+    r.done=value==='1';
+    const chain=weekChain(w).sort((a,b)=>a.pay.localeCompare(b.pay));
+    if(!r.done)chain.forEach(e=>e.paid=0);
+    else if(chain.length){const e=chain[chain.length-1];e.paid=e.amt;}
+  }else if(field==='note'){
+    r.note=value.trim();
+    weekChain(w).forEach(e=>e.note=r.note);
+  }
+  window._weekly[w]=r;
+  save();render();renderWeeklyPage();
+}
+function addBackWeek(w){const r=window._weekly[w];if(!r)return;delete r.off;save();render();renderWeeklyPage();toast('Back on your Budget.');}
+function changeWeekMonth(d){const m=wkMonth+d;if(m<0||m>11)return;wkMonth=m;renderWeeklyPage();}
+// Entries you typed yourself that would count the same money a second time.
+function weeklyDoubles(){
+  const re=/surallah|weekly budget/i;
+  const rec=window._recurTemplates.filter(t=>!t.stopped&&re.test(t.desc)).map(t=>'"'+t.desc+'" on the Recurring tab');
+  const own=window._exp.filter(e=>!weekOf(e)&&!e.recurId&&!e.carryover&&payOf(e)&&re.test(e.desc)).map(e=>'"'+e.desc+'" due '+fmtD(e.date)+' ('+fmt(e.amt)+')');
+  return[...rec,...own];
+}
+function renderWeeklyPage(){
+  document.getElementById('wkMonthLabel').textContent=MONTHS[wkMonth]+' '+YEAR;
+  document.getElementById('wkPrevBtn').disabled=wkMonth===0;
+  document.getElementById('wkNextBtn').disabled=wkMonth===11;
+  const dup=weeklyDoubles();
+  document.getElementById('wkWarn').innerHTML=dup.length?'<div class="wk-warn"><strong>Possible double entry.</strong> You also have '+dup.slice(0,5).map(esc).join(', ')+(dup.length>5?' and '+(dup.length-5)+' more':'')+'. This tab adds your weeks by itself, so delete the old one if it is for the same money.</div>':'';
+  const opt=(v,label,sel)=>'<option value="'+v+'"'+(v===sel?' selected':'')+'>'+label+'</option>';
+  document.getElementById('wkTable').innerHTML=WEEKS.filter(w=>+w.slice(5,7)===wkMonth+1).map(w=>{
+    const r=window._weekly[w]||{},done=weekSettled(w),label=weekLabel(w),on=fld=>'aria-label="'+fld+', '+label+'" onchange="setWeek(\''+w+'\',';
+    const names=FAMILY.includes(r.who)||!r.who?FAMILY:[...FAMILY,r.who];
+    const off=r.who===ME&&r.off?'<div class="wk-sub">Not on your Budget · <button class="wk-link" onclick="addBackWeek(\''+w+'\')">Add back</button></div>':'';
+    return'<tr class="'+(r.who===ME?'mine':'')+'"><td class="wk-wide"><div class="wk-week">'+label+'</div>'+off+'</td>'
+      +'<td><select '+on('Assigned')+'\'who\',this.value)">'+opt('','— Not set —',r.who||'')+names.map(n=>opt(esc(n),esc(n)+(n===ME?' (me)':''),esc(r.who||''))).join('')+'</select></td>'
+      +'<td><input type="number" min="0" step="0.01" placeholder="₱" value="'+(r.amt>0?r.amt:'')+'" '+on('Amount')+'\'amt\',this.value)"></td>'
+      +'<td><select class="'+(done?'settled':'')+'" '+on('Status')+'\'done\',this.value)">'+opt('0','Pending',done?'1':'0')+opt('1','Settled',done?'1':'0')+'</select></td>'
+      +'<td class="wk-wide"><input type="text" placeholder="Notes" value="'+esc(r.note||'')+'" '+on('Notes')+'\'note\',this.value)"></td></tr>';
+  }).join('');
+  renderWeeklySummary();
+}
+// Only settled weeks count as contributed.
+function renderWeeklySummary(){
+  const rows=new Map(FAMILY.map(n=>[n,{done:0,weeks:0}]));
+  WEEKS.forEach(w=>{
+    const r=window._weekly[w];if(!r||!r.who||!(r.amt>0)||!weekSettled(w))return;
+    const x=rows.get(r.who)||{done:0,weeks:0};rows.set(r.who,x);
+    x.done+=r.amt;x.weeks++;
+  });
+  const line=(name,x,cls)=>'<div class="wk-sum-row"'+(cls||'')+'><span>'+esc(name)+'<div class="wk-sub">'+x.weeks+' week'+(x.weeks===1?'':'s')+' settled</div></span><span class="mono" style="color:var(--green-text);">'+fmt(x.done)+'</span></div>';
+  const total=[...rows.values()].reduce((t,x)=>({done:t.done+x.done,weeks:t.weeks+x.weeks}),{done:0,weeks:0});
+  document.getElementById('wkSummary').innerHTML='<div class="wk-sum-row wk-sum-head"><span>Name</span><span>Contributed</span></div>'+[...rows].map(([n,x])=>line(n,x)).join('')+line('Total',total,' style="font-weight:700;border-bottom:none;"');
 }
 
 // DAILY
@@ -1416,7 +1571,7 @@ function exportCSV(){
 }
 // BACKUP AND RESTORE — one JSON file holding everything the tracker stores
 const BACKUP_LISTS=['incomes','expenses','daily','goals','recurTemplates'];
-function allData(){return{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates,categories:window._cats};}
+function allData(){return{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates,categories:window._cats,weekly:window._weekly};}
 function downloadBackup(name='budget_backup'){
   const url=URL.createObjectURL(new Blob([JSON.stringify(allData(),null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download=name+'_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -1441,7 +1596,10 @@ function readBackup(text){
   // Backups made before categories could be edited have none; the current lists then stay.
   const c=d.categories;
   if(c!==undefined&&!(isObj(c)&&['fixed','daily'].every(k=>Array.isArray(c[k])&&c[k].every(isText))))return null;
-  return ok?{...(c&&{categories:c}),incomes:d.incomes,expenses:d.expenses,daily:d.daily,goals:d.goals,notes:d.notes,recurTemplates:d.recurTemplates}:null;
+  // Same for the weekly table, which older backups do not have.
+  const k=d.weekly;
+  if(k!==undefined&&!(isObj(k)&&Object.entries(k).every(([w,r])=>/^\d{4}-\d\d-\d\d$/.test(w)&&isObj(r)&&isText(r.who)&&isText(r.note)&&(r.amt===null||isNum(r.amt)))))return null;
+  return ok?{...(c&&{categories:c}),...(k&&{weekly:k}),incomes:d.incomes,expenses:d.expenses,daily:d.daily,goals:d.goals,notes:d.notes,recurTemplates:d.recurTemplates}:null;
 }
 let pendingRestore=null;
 async function chooseRestoreFile(input){
@@ -1450,16 +1608,16 @@ async function chooseRestoreFile(input){
   let data=null;try{data=readBackup(await file.text());}catch(e){console.error(e);}
   if(!data){toast('Not a backup file. Nothing was changed.');return;}
   pendingRestore=data;
-  const labels={incomes:'Income entries',expenses:'Fixed expenses',daily:'Daily entries',goals:'Savings goals',recurTemplates:'Recurring setups',notes:'Monthly notes'};
-  const count=(d,k)=>k==='notes'?Object.values(d.notes).filter(Boolean).length:d[k].length;
+  const labels={incomes:'Income entries',expenses:'Fixed expenses',daily:'Daily entries',goals:'Savings goals',recurTemplates:'Recurring setups',weekly:'Weekly turns',notes:'Monthly notes'};
+  const count=(d,k)=>k==='notes'?Object.values(d.notes).filter(Boolean).length:k==='weekly'?Object.values(d.weekly||window._weekly).filter(r=>r.who).length:d[k].length;
   document.getElementById('rsFile').textContent=file.name;
-  document.getElementById('rsCounts').innerHTML=[...BACKUP_LISTS,'notes'].map(k=>'<tr><td>'+labels[k]+'</td><td class="text-right mono">'+count(allData(),k)+'</td><td class="text-right mono">'+count(data,k)+'</td></tr>').join('');
+  document.getElementById('rsCounts').innerHTML=[...BACKUP_LISTS,'weekly','notes'].map(k=>'<tr><td>'+labels[k]+'</td><td class="text-right mono">'+count(allData(),k)+'</td><td class="text-right mono">'+count(data,k)+'</td></tr>').join('');
   openModal('modalRestore');
 }
 async function restoreBackup(){
   const btn=document.getElementById('rsBtn'),cancel=document.getElementById('rsCancel');
   btn.disabled=true;cancel.disabled=true;
-  if(BACKUP_LISTS.some(k=>allData()[k].length)||Object.values(window._notes).some(Boolean))downloadBackup('budget_before_restore');
+  if(BACKUP_LISTS.some(k=>allData()[k].length)||Object.keys(window._weekly).length||Object.values(window._notes).some(Boolean))downloadBackup('budget_before_restore');
   try{
     await window._replaceCloud(pendingRestore);
     pendingRestore=null;closeModal('modalRestore');refreshAll();toast('Backup restored.');
@@ -1468,7 +1626,7 @@ async function restoreBackup(){
 }
 function refreshAll(){
   document.getElementById('backupBanner').style.display='none';
-  render();renderRecurringPage();openCalc();renderSavingsPage();renderCategoriesPage();
+  render();renderRecurringPage();openCalc();renderSavingsPage();renderCategoriesPage();renderWeeklyPage();
 }
 // ERASE EVERYTHING
 function openEraseAll(){document.getElementById('eaConfirm').value='';document.getElementById('eaBtn').disabled=true;openModal('modalEraseAll');}
@@ -1477,7 +1635,7 @@ async function eraseAll(){
   btn.disabled=true;cancel.disabled=true;
   downloadBackup();
   try{
-    await window._replaceCloud({incomes:[],expenses:[],daily:[],goals:[],notes:{},recurTemplates:[]});
+    await window._replaceCloud({incomes:[],expenses:[],daily:[],goals:[],notes:{},recurTemplates:[],weekly:{}});
     closeModal('modalEraseAll');refreshAll();toast('Everything erased.');
   }catch(e){console.error(e);btn.disabled=false;toast('Could not erase. Your data is unchanged.');}
   cancel.disabled=false;

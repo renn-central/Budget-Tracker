@@ -32,6 +32,15 @@ Saving a change on the Recurring tab also updates the bills already added that a
 
 A recurring **Loan** expense with a number of months or an end date shows its count under each bill, such as "1/5 installment".
 
+## Home Weekly Budget
+
+The Home Weekly tab lists every Sunday of 2027 with who sends the grocery money, the amount, Pending or Settled, and notes.
+
+- A week assigned to you appears in Fixed expenses as "Surallah Weekly Budget", due on that Sunday. Give the week to someone else and it is removed.
+- Settled on this tab and Paid on the Budget tab are the same thing for your weeks. Other people's weeks never touch your Budget.
+- Deleting your week's expense on the Budget tab keeps your turn in the table, with an "Add back" link.
+- Contribution Summary totals the settled amounts for each person.
+
 ## Savings
 
 The Savings tab holds the calculator and your goals. An entry with the category **Savings** shows up in a goal when its note mentions the goal's name (note "Kazakhstan May 2027" goes to the goal "Kazakhstan").
@@ -47,11 +56,11 @@ The Categories tab adds, renames and removes the choices for fixed and daily ent
 
 ## Starting over
 
-"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal and recurring expense. Your category names are kept. Close the tracker on other devices and tabs first.
+"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal, recurring expense and weekly turn. Your category names are kept. Close the tracker on other devices and tabs first.
 
 ## Backup and restore
 
-- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all paydays, income, expenses, daily spending, notes, savings goals, recurring setups and category names.
+- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all paydays, income, expenses, daily spending, notes, savings goals, recurring setups, category names and the weekly table.
 - **Restore from backup…** loads such a file. It shows what is in the tracker now next to what is in the file, and asks before replacing. It replaces everything; it does not combine. A copy of the current data downloads first.
 - **Export this tab (CSV)** is for opening in a spreadsheet. It cannot be restored.
 
