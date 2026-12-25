@@ -51,6 +51,8 @@ The Savings tab holds the calculator and your goals. An entry with the category 
 - If a note matches no goal, or names two goals, the entry waits under **Savings without a goal** until you pick one.
 - To change or remove one of these, edit the entry on the Budget tab. The goal follows.
 
+A goal can have an optional **target date**. The goal then shows about how much to save per payday (the 15th and 30th, 28th in February) to get there: what is still missing, divided by the paydays left up to that date. The payday you are in counts until you put money into that goal.
+
 ## Categories
 
 The Categories tab adds, renames and removes the choices for fixed and daily entries. Savings cannot be changed, because it feeds the goals.

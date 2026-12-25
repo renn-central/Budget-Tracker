@@ -252,6 +252,8 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .ledger-in{color:var(--green-text);}
 .ledger-out{color:var(--red-text);}
 .ledger-src{display:inline-block;font-size:10px;color:var(--text-faint);border:1px solid var(--border);border-radius:4px;padding:0 5px;margin-left:6px;}
+.goal-plan{font-size:12px;color:var(--blue-text);background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 11px;margin-bottom:.9rem;}
+.goal-plan.late{color:var(--amber-text);background:var(--amber-bg);border-color:var(--amber-dim);}
 .pick-goal{font-size:12px;height:28px;margin-left:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
 
 /* HOME WEEKLY PAGE */
@@ -694,6 +696,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="modal-form-grid">
     <div class="fg"><label>Goal name</label><input type="text" id="mgName"></div>
     <div class="fg"><label>Target amount (₱)</label><input type="number" id="mgTarget" min="0" step="0.01"></div>
+    <div class="fg"><label>Target date (optional)</label><input type="date" id="mgBy"><span style="font-size:11px;color:var(--text-faint);">Leave empty for a casual goal with no date.</span></div>
   </div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalGoal')">Cancel</button><button class="btn btn-filled" onclick="saveGoalEdit()">Save</button></div>
 </div></div>
@@ -703,6 +706,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="modal-form-grid">
     <div class="fg"><label>Goal name</label><input type="text" id="agName" placeholder="e.g. Emergency Fund"></div>
     <div class="fg"><label>Target amount (₱)</label><input type="number" id="agTarget" placeholder="e.g. 100000" min="0" step="0.01"></div>
+    <div class="fg"><label>Target date (optional)</label><input type="date" id="agBy"><span style="font-size:11px;color:var(--text-faint);">Leave empty for a casual goal with no date.</span></div>
   </div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('modalAddGoal')">Cancel</button><button class="btn btn-filled" onclick="saveAddGoal()">Create goal</button></div>
 </div></div>
@@ -1471,12 +1475,46 @@ function renderSummary(){
   else cpEl.textContent='';
 }
 
+// TARGET DATE — a goal may have one (`by`). It only drives the "save this much per payday" note.
+function goalDate(g){return/^20\d\d-\d\d-\d\d$/.test(g.by||'')?g.by:'';}
+function longDate(ds){return fmtD(ds)+', '+ds.slice(0,4);}
+// Paydays from the Dec 30, 2026 salary through `end`. The 15th-and-30th pattern carries on past 2027.
+function paydaysThrough(end){
+  const list=[FIRST_PAY];
+  for(let y=YEAR;y<=+end.slice(0,4);y++)for(let m=0;m<12;m++)list.push(y+'-'+pad(m+1)+'-15',y+'-'+pad(m+1)+'-'+(m===1?28:30));
+  return list.filter(d=>d<=end);
+}
+// The paydays still to save from. The latest one already received counts too,
+// unless money has gone into this goal since it arrived.
+function paydaysLeft(by,tx){
+  const all=paydaysThrough(by),now=today(),next=all.filter(d=>d>now),last=all.filter(d=>d<=now).pop();
+  if(last&&!tx.some(t=>t.type==='in'&&(t.entry?payOf(t.entry)===(last===FIRST_PAY?FIRST_DAY:last):t.date>=last)))next.unshift(last);
+  return next;
+}
+function goalPlan(g,tx,bal){
+  const by=goalDate(g),left=+(g.target-bal).toFixed(2);
+  if(!by||left<=0)return'';
+  const late=text=>'<div class="goal-plan late">'+text+'</div>';
+  if(by<today())return late('The target date has passed with <b>'+fmt(left)+'</b> still to go. Edit the goal to pick a new date.');
+  const pays=paydaysLeft(by,tx),n=pays.length;
+  if(!n)return late('No payday left before '+longDate(by)+', with <b>'+fmt(left)+'</b> still to go.');
+  const each=Math.ceil(left*100/n-1e-6)/100,first=pays[0]<=today()?'the '+fmtD(pays[0])+' pay':fmtD(pays[0]);
+  return'<div class="goal-plan">💡 Save about <b>'+fmt(each)+'</b> per payday to reach it by '+longDate(by)+'. '+n+' payday'+(n===1?'':'s')+' left, starting with '+first+'.</div>';
+}
+// Reads a goal form's date. Returns null (after saying why) when it cannot be used.
+function readGoalDate(id,old){
+  const el=document.getElementById(id),v=el.value;
+  if(el.validity.badInput){toast('Finish the target date or clear it.');return null;}
+  if(v&&v!==old&&(v<today()||!goalDate({by:v}))){toast('Pick a target date from today onwards.');return null;}
+  return v;
+}
+
 // SAVINGS PAGE
-function openAddGoalForm(){document.getElementById('agName').value='';document.getElementById('agTarget').value='';openModal('modalAddGoal');}
-function saveAddGoal(){const name=document.getElementById('agName').value.trim(),target=parseFloat(document.getElementById('agTarget').value);if(!name||isNaN(target)||target<=0){toast('Enter name and target.');return;}window._goals.push({id:uid(),name,target,transactions:[]});save();renderSavingsPage();closeModal('modalAddGoal');toast('Goal created.');}
-function openEditGoal(id){const g=window._goals.find(x=>x.id===id);if(!g)return;editingGoalId=id;document.getElementById('mgName').value=g.name;document.getElementById('mgTarget').value=g.target;openModal('modalGoal');}
-function saveGoalEdit(){const g=window._goals.find(x=>x.id===editingGoalId);if(!g)return;const name=document.getElementById('mgName').value.trim(),target=parseFloat(document.getElementById('mgTarget').value);if(!name||isNaN(target)||target<=0){toast('Fill in all fields.');return;}if(name!==g.name)[...window._exp,...window._daily].filter(e=>e.cat==='Savings'&&matchGoal(e)===g).forEach(e=>e.goalId=g.id);
-  g.name=name;g.target=target;save();renderSavingsPage();closeModal('modalGoal');toast('Goal updated.');}
+function openAddGoalForm(){document.getElementById('agName').value='';document.getElementById('agTarget').value='';document.getElementById('agBy').value='';document.getElementById('agBy').min=today();openModal('modalAddGoal');}
+function saveAddGoal(){const name=document.getElementById('agName').value.trim(),target=parseFloat(document.getElementById('agTarget').value);if(!name||isNaN(target)||target<=0){toast('Enter name and target.');return;}const by=readGoalDate('agBy','');if(by===null)return;window._goals.push({id:uid(),name,target,transactions:[],...(by&&{by})});save();renderSavingsPage();closeModal('modalAddGoal');toast('Goal created.');}
+function openEditGoal(id){const g=window._goals.find(x=>x.id===id);if(!g)return;editingGoalId=id;document.getElementById('mgName').value=g.name;document.getElementById('mgTarget').value=g.target;document.getElementById('mgBy').value=goalDate(g);document.getElementById('mgBy').min=today();openModal('modalGoal');}
+function saveGoalEdit(){const g=window._goals.find(x=>x.id===editingGoalId);if(!g)return;const name=document.getElementById('mgName').value.trim(),target=parseFloat(document.getElementById('mgTarget').value);if(!name||isNaN(target)||target<=0){toast('Fill in all fields.');return;}const by=readGoalDate('mgBy',goalDate(g));if(by===null)return;if(name!==g.name)[...window._exp,...window._daily].filter(e=>e.cat==='Savings'&&matchGoal(e)===g).forEach(e=>e.goalId=g.id);
+  g.name=name;g.target=target;if(by)g.by=by;else delete g.by;save();renderSavingsPage();closeModal('modalGoal');toast('Goal updated.');}
 function deleteGoal(id){if(!confirm('Delete this goal and its history? Entries in your Budget stay.'))return;window._goals=window._goals.filter(g=>g.id!==id);save();renderSavingsPage();}
 function addGoalTx(goalId,type){
   const desc=document.getElementById('gtDesc_'+goalId).value.trim(),amt=parseFloat(document.getElementById('gtAmt_'+goalId).value),date=document.getElementById('gtDate_'+goalId).value||(validDate(today())?today():FIRST_DAY);
@@ -1504,7 +1542,7 @@ function renderSavingsPage(){
     const color=pct>=100?'var(--green-text)':'var(--blue-text)';
     const txRows=tx.length?tx.sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t,t.kind?'<span style="width:28px;"></span>':'<button class="btn-icon del" onclick="deleteGoalTx(\''+g.id+'\',\''+t.id+'\')" style="margin-left:4px;">×</button>')).join(''):'<div style="font-size:12px;color:var(--text-faint);padding:6px 0;">No transactions yet.</div>';
     // saved green, target blue
-    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+esc(g.name)+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span></span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div><div class="goal-track" style="height:6px;border:1px solid var(--border);margin-bottom:.9rem;"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div><div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" min="'+FIRST_DAY+'" max="'+YEAR+'-12-31" value="'+(validDate(today())?today():FIRST_DAY)+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
+    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+esc(g.name)+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span>'+(goalDate(g)?' · by '+longDate(g.by):'')+'</span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div><div class="goal-track" style="height:6px;border:1px solid var(--border);margin-bottom:.9rem;"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div>'+goalPlan(g,tx,bal)+'<div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" min="'+FIRST_DAY+'" max="'+YEAR+'-12-31" value="'+(validDate(today())?today():FIRST_DAY)+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
   }).join('');
 }
 
@@ -1606,7 +1644,7 @@ function readBackup(text){
   const ok=rows(d.incomes,r=>isText(r.name)&&isNum(r.amt))
     &&rows(d.expenses,r=>isText(r.desc)&&isNum(r.amt))
     &&rows(d.daily,r=>isText(r.desc)&&isNum(r.amt))
-    &&rows(d.goals,g=>isText(g.name)&&isNum(g.target)&&(g.transactions===undefined||rows(g.transactions,t=>isNum(t.amt)&&isText(t.date))))
+    &&rows(d.goals,g=>isText(g.name)&&isNum(g.target)&&(g.by===undefined||isText(g.by))&&(g.transactions===undefined||rows(g.transactions,t=>isNum(t.amt)&&isText(t.date))))
     &&rows(d.recurTemplates,r=>isText(r.desc)&&isNum(r.amt));
   // Backups made before categories could be edited have none; the current lists then stay.
   const c=d.categories;
