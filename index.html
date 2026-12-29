@@ -281,6 +281,15 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .wk-sum-row>span:not(:first-child){text-align:right;}
 .wk-sum-head{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
 
+/* MAMA'S PENSION PAGE */
+.mp-form .fg{min-width:0;}.mp-form .fg input,.mp-form .fg select{width:100%;min-width:0;}
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
+.mp-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);}
+.mp-row:last-child{border-bottom:none;}
+.mp-info{flex:1;min-width:0;overflow-wrap:anywhere;}
+.mp-what{font-size:13px;font-weight:600;}
+.mp-meta{font-size:11px;color:var(--text-faint);margin-top:2px;}
+
 /* CATEGORIES PAGE */
 .cats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;}
 .cat-edit-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);min-height:44px;}
@@ -340,7 +349,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .text-right{text-align:right;}
 .text-center{text-align:center;}
 
-@media(max-width:900px){.summary-grid{grid-template-columns:1fr;}.cats-grid{grid-template-columns:1fr;}.year-summary{grid-template-columns:1fr 1fr;}.highlights{grid-template-columns:1fr 1fr;}}
+@media(max-width:900px){.summary-grid{grid-template-columns:1fr;}.cats-grid{grid-template-columns:1fr;}.mp-grid{grid-template-columns:1fr;}.year-summary{grid-template-columns:1fr 1fr;}.highlights{grid-template-columns:1fr 1fr;}}
 @media(max-width:640px){
   .app-header{padding:0 1rem;}.page{padding:1rem .75rem 4rem;}.nav-tab{flex:1 0 auto;padding:10px 3px;font-size:11px;}
   .year-summary{grid-template-columns:1fr 1fr;}.highlights{grid-template-columns:1fr;}.section-head{flex-direction:column;align-items:flex-start;}.form-grid{grid-template-columns:1fr 1fr!important;}.calc-body{flex-direction:column;gap:10px;}.calc-vdiv{display:none;}
@@ -390,6 +399,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <button class="nav-tab" onclick="showPage('savings')">🏦 Savings</button>
   <button class="nav-tab" onclick="showPage('yearly')">📅 Yearly</button>
   <button class="nav-tab" onclick="showPage('categories')">🏷 Categories</button>
+  <button class="nav-tab" onclick="showPage('pension')">👵 Mama's Pension</button>
 </div>
 
 <!-- ══ MAIN ══ -->
@@ -648,6 +658,34 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="cats-grid" id="catsPage"></div>
 </div>
 
+<!-- ══ MAMA'S PENSION ══ -->
+<div class="page" id="page-pension">
+  <div style="margin-bottom:1.25rem;"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">👵 Mama's Pension</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Mama's money, kept apart from your own budget.</div></div>
+  <div class="mp-grid">
+    <div class="s-card"><div class="s-card-title">Left over</div><div class="balance-big" id="mpLeft">₱0.00</div><div class="mp-meta">Carries on to the next pension</div></div>
+    <div class="s-card"><div class="s-card-title">Mama's emergency savings</div><div class="balance-big" id="mpSaved" style="color:var(--blue-text);">₱0.00</div><div class="mp-meta">Kept aside, not part of left over</div></div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><span class="section-title" id="mpFormTitle">Add an entry</span></div>
+    <div style="padding:1rem 1.25rem;">
+      <div class="form-grid mp-form" style="grid-template-columns:200px 140px 1fr 120px;">
+        <div class="fg"><label for="mpType">What happened</label><select id="mpType" onchange="updatePensionForm()"><option value="in">Pension came in</option><option value="out">Money spent</option><option value="save">Put into emergency savings</option><option value="use">Used emergency savings</option></select></div>
+        <div class="fg"><label for="mpDate">Date</label><input type="date" id="mpDate"></div>
+        <div class="fg" id="mpDescField"><label for="mpDesc">What for</label><input type="text" id="mpDesc" placeholder="e.g. Medicine"></div>
+        <div class="fg"><label for="mpAmt">Amount (₱)</label><input type="number" id="mpAmt" min="0" step="0.01"></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-sm" id="mpCancel" onclick="resetPensionForm()" hidden>Cancel</button>
+        <button class="mini-btn" id="mpSave" onclick="savePension()">+ Add</button>
+      </div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><span class="section-title">History</span></div>
+    <div style="padding:.5rem 1.25rem;" id="mpList"></div>
+  </div>
+</div>
+
 <!-- MODALS -->
 <div class="modal-overlay hidden" id="modalIncome"><div class="modal">
   <div class="modal-title">Edit income entry</div>
@@ -754,7 +792,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
 <div class="modal-overlay hidden" id="modalEraseAll"><div class="modal">
   <div class="modal-title">Erase everything</div>
-  <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">This removes every month, savings goal and recurring expense, leaving a blank tracker. A backup file downloads first. You can load it again with "Restore from backup".<br><br>Close the tracker on your other devices and tabs first, or they can save the old data again.</div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">This removes every month, savings goal, recurring expense and Mama's pension entry, leaving a blank tracker. A backup file downloads first. You can load it again with "Restore from backup".<br><br>Close the tracker on your other devices and tabs first, or they can save the old data again.</div>
   <div class="fg"><label>Type ERASE to confirm</label><input type="text" id="eaConfirm" autocomplete="off" oninput="document.getElementById('eaBtn').disabled=this.value.trim().toUpperCase()!=='ERASE'"></div>
   <div class="modal-actions"><button class="btn" id="eaCancel" onclick="closeModal('modalEraseAll')">Cancel</button><button class="btn btn-danger" id="eaBtn" onclick="eraseAll()" disabled>Back up and erase</button></div>
 </div></div>
@@ -814,7 +852,7 @@ async function load(){
   gate('Loading your data…',{spinner:true});
   try{
     const s=await getDoc(window._docRef);const d=s.exists()?s.data():{};
-    window._inc=d.incomes||[];window._exp=d.expenses||[];window._daily=d.daily||[];window._goals=d.goals||[];window._notes=d.notes||{};window._lastExport=d.lastExport||0;window._recurTemplates=d.recurTemplates||[];window._cats=normCats(d.categories);window._weekly=d.weekly||{};
+    window._inc=d.incomes||[];window._exp=d.expenses||[];window._daily=d.daily||[];window._goals=d.goals||[];window._notes=d.notes||{};window._lastExport=d.lastExport||0;window._recurTemplates=d.recurTemplates||[];window._cats=normCats(d.categories);window._weekly=d.weekly||{};window._pension=d.pension||[];
   }catch(e){
     console.error(e);
     // Never start the app on a failed load: the next save would overwrite the stored data with nothing.
@@ -838,13 +876,13 @@ onAuthStateChanged(auth,user=>{
 // Replaces the stored data first; memory changes only once that succeeded.
 window._replaceCloud=async data=>{
   if(!loaded)throw new Error('not loaded');
-  const next={incomes:data.incomes,expenses:data.expenses,daily:data.daily,goals:data.goals,notes:data.notes,lastExport:Date.now(),recurTemplates:data.recurTemplates,categories:data.categories?normCats(data.categories):window._cats,weekly:data.weekly||window._weekly};
+  const next={incomes:data.incomes,expenses:data.expenses,daily:data.daily,goals:data.goals,notes:data.notes,lastExport:Date.now(),recurTemplates:data.recurTemplates,categories:data.categories?normCats(data.categories):window._cats,weekly:data.weekly||window._weekly,pension:data.pension||window._pension};
   window._setSyncing();
   try{await setDoc(window._docRef,next);}catch(e){window._setSyncError();throw e;}
-  window._inc=next.incomes;window._exp=next.expenses;window._daily=next.daily;window._goals=next.goals;window._notes=next.notes;window._lastExport=next.lastExport;window._recurTemplates=next.recurTemplates;window._cats=next.categories;window._weekly=next.weekly;
+  window._inc=next.incomes;window._exp=next.expenses;window._daily=next.daily;window._goals=next.goals;window._notes=next.notes;window._lastExport=next.lastExport;window._recurTemplates=next.recurTemplates;window._cats=next.categories;window._weekly=next.weekly;window._pension=next.pension;
   window._setSynced();
 };
-window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates,categories:window._cats,weekly:window._weekly});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
+window._saveToCloud=async()=>{if(!loaded)return;window._setSyncing();try{await setDoc(window._docRef,{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,lastExport:window._lastExport,recurTemplates:window._recurTemplates,categories:window._cats,weekly:window._weekly,pension:window._pension});window._setSynced();}catch(e){window._setSyncError();console.error(e);}};
 </script>
 
 <script>
@@ -893,7 +931,7 @@ function payOf(e){return e.pay||(e.carryover||e.isCarryover?null:payForDate(e.da
 function payLabel(id){const p=PAYS.find(x=>x.id===id);return p.tab==='start'?'Dec 30 pay':fmtD(id);}
 // Index of the latest payday reached: -1 before 2027.
 function todayIdx(){const t=today();return PAYS.findLastIndex(p=>p.id<=t);}
-window._inc=[];window._exp=[];window._daily=[];window._goals=[];window._notes={};window._lastExport=0;window._recurTemplates=[];window._cats=normCats();window._weekly={};
+window._inc=[];window._exp=[];window._daily=[];window._goals=[];window._notes={};window._lastExport=0;window._recurTemplates=[];window._cats=normCats();window._weekly={};window._pension=[];
 let cur=Math.max(0,todayIdx()); // index into PAYS
 let editingIncId=null,editingFixId=null,editingDailyId=null,editingGoalId=null,editingRecurId=null,stoppingRecurId=null;
 let expandedMonths=new Set();
@@ -913,7 +951,7 @@ function incomeDefaultDate(){return cur===0?FIRST_PAY:period().id;}
 function validIncomeDate(ds){return!!ds&&ds>=FIRST_PAY&&ds<=YEAR+'-12-31';}
 // Today if it falls in the open tab, otherwise that tab's payday.
 function defaultDate(){const t=today();return payForDate(t)===period().id?t:period().id;}
-function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');const i={main:0,weekly:1,recurring:2,savings:3,yearly:4,categories:5};document.querySelectorAll('.nav-tab')[i[n]].classList.add('active');if(n==='yearly')renderYearly();if(n==='savings'){openCalc();renderSavingsPage();}if(n==='categories'){editingCat=null;renderCategoriesPage();}if(n==='recurring')renderRecurringPage();if(n==='weekly'){wkMonth=period().m;renderWeeklyPage();}}
+function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');const i={main:0,weekly:1,recurring:2,savings:3,yearly:4,categories:5,pension:6};document.querySelectorAll('.nav-tab')[i[n]].classList.add('active');if(n==='yearly')renderYearly();if(n==='savings'){openCalc();renderSavingsPage();}if(n==='categories'){editingCat=null;renderCategoriesPage();}if(n==='recurring')renderRecurringPage();if(n==='weekly'){wkMonth=period().m;renderWeeklyPage();}if(n==='pension'){resetPensionForm();renderPensionPage();}}
 function goPay(i){cur=i;setDateDefaults();['fixedForm','dailyForm'].forEach(id=>document.getElementById(id).classList.remove('open'));render();}
 // Month arrows keep you on the same 15th or 30th tab.
 function changeMonth(d){const m=period().m+d;if(m<0||m>11)return;const tab=period().tab==='30'?'30':'15';goPay(PAYS.findIndex(p=>p.m===m&&p.tab===tab));}
@@ -1532,6 +1570,56 @@ function renderSavingsPage(){
   }).join('');
 }
 
+// MAMA'S PENSION — her money, so it never enters your income, expenses, savings goals or totals.
+// in: pension received · out: spent · save: left over → emergency savings · use: spent from emergency savings
+const PENSION_LABEL={in:'Pension',out:'Spent',save:'Put into emergency savings',use:'Used from emergency savings'};
+let editingPensionId=null;
+function pensionTotals(list){
+  let left=0,saved=0;
+  list.forEach(x=>{const c=Math.round(x.amt*100);if(x.type==='in')left+=c;else if(x.type==='out')left-=c;else if(x.type==='save'){left-=c;saved+=c;}else saved-=c;});
+  return{left:left/100,saved:saved/100};
+}
+// "What for" is only asked when money was spent.
+function updatePensionForm(){const t=document.getElementById('mpType').value;document.getElementById('mpDescField').style.visibility=t==='out'||t==='use'?'visible':'hidden';}
+function resetPensionForm(){
+  editingPensionId=null;
+  document.getElementById('mpType').value='in';document.getElementById('mpDate').value=today();document.getElementById('mpDesc').value='';document.getElementById('mpAmt').value='';
+  document.getElementById('mpFormTitle').textContent='Add an entry';document.getElementById('mpSave').textContent='+ Add';document.getElementById('mpCancel').hidden=true;
+  updatePensionForm();
+}
+function savePension(){
+  const type=document.getElementById('mpType').value,date=document.getElementById('mpDate').value,amt=+(parseFloat(document.getElementById('mpAmt').value)||0).toFixed(2);
+  const spent=type==='out'||type==='use',desc=spent?document.getElementById('mpDesc').value.trim():'';
+  if(!date){toast('Pick a date.');return;}
+  if(!(amt>0)||(spent&&!desc)){toast(spent?'Enter what for and amount.':'Enter the amount.');return;}
+  const saved=pensionTotals(window._pension.filter(x=>x.id!==editingPensionId)).saved;
+  if(type==='use'&&amt>saved){toast('Emergency savings only has '+fmtS(saved)+'.');return;}
+  const old=window._pension.find(x=>x.id===editingPensionId);
+  if(old)Object.assign(old,{type,date,amt,desc});else window._pension.push({id:uid(),type,date,amt,desc});
+  save();resetPensionForm();renderPensionPage();toast(old?'Entry updated.':'Entry added.');
+}
+function editPension(id){
+  const x=window._pension.find(p=>p.id===id);if(!x)return;editingPensionId=id;
+  document.getElementById('mpType').value=x.type;document.getElementById('mpDate').value=x.date;document.getElementById('mpDesc').value=x.desc||'';document.getElementById('mpAmt').value=x.amt;
+  document.getElementById('mpFormTitle').textContent='Edit entry';document.getElementById('mpSave').textContent='Save';document.getElementById('mpCancel').hidden=false;
+  updatePensionForm();document.getElementById('mpFormTitle').scrollIntoView({block:'center'});
+}
+function deletePension(id){
+  if(!confirm('Delete this entry?'))return;
+  window._pension=window._pension.filter(x=>x.id!==id);save();
+  if(editingPensionId===id)resetPensionForm();
+  renderPensionPage();
+}
+function renderPensionPage(){
+  const t=pensionTotals(window._pension),show=(id,n)=>{const el=document.getElementById(id);el.textContent=fmtS(n);el.style.color=n<0?'var(--red-text)':id==='mpSaved'?'var(--blue-text)':'var(--green-text)';};
+  show('mpLeft',t.left);show('mpSaved',t.saved);
+  const list=[...window._pension].reverse().sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('mpList').innerHTML=list.length?list.map(x=>{
+    const sign=x.type==='in'?'+':x.type==='save'?'→ ':'−',cls=x.type==='in'?'ledger-in':x.type==='save'?'':'ledger-out';
+    return'<div class="mp-row"><div class="mp-info"><div class="mp-what">'+esc(x.desc||PENSION_LABEL[x.type])+'</div><div class="mp-meta">'+longDate(x.date)+(x.desc?' · '+PENSION_LABEL[x.type]:'')+'</div></div><span class="ledger-amt '+cls+'">'+sign+fmt(x.amt)+'</span><button class="btn-icon edit" onclick="editPension(\''+x.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deletePension(\''+x.id+'\')" title="Delete">×</button></div>';
+  }).join(''):'<div style="text-align:center;color:var(--text-faint);padding:2rem 0;font-size:13px;">Nothing yet. Start with the pension that came in.</div>';
+}
+
 // CATEGORIES
 let editingCat=null;
 const CAT_LISTS={fixed:'Fixed & scheduled',daily:'Daily & unplanned'};
@@ -1610,7 +1698,7 @@ function exportCSV(){
 }
 // BACKUP AND RESTORE — one JSON file holding everything the tracker stores
 const BACKUP_LISTS=['incomes','expenses','daily','goals','recurTemplates'];
-function allData(){return{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates,categories:window._cats,weekly:window._weekly};}
+function allData(){return{incomes:window._inc,expenses:window._exp,daily:window._daily,goals:window._goals,notes:window._notes,recurTemplates:window._recurTemplates,categories:window._cats,weekly:window._weekly,pension:window._pension};}
 function downloadBackup(name='budget_backup'){
   const url=URL.createObjectURL(new Blob([JSON.stringify(allData(),null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download=name+'_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -1638,7 +1726,10 @@ function readBackup(text){
   // Same for the weekly table, which older backups do not have.
   const k=d.weekly;
   if(k!==undefined&&!(isObj(k)&&Object.entries(k).every(([w,r])=>/^\d{4}-\d\d-\d\d$/.test(w)&&isObj(r)&&isText(r.who)&&isText(r.note)&&(r.amt===null||isNum(r.amt)))))return null;
-  return ok?{...(c&&{categories:c}),...(k&&{weekly:k}),incomes:d.incomes,expenses:d.expenses,daily:d.daily,goals:d.goals,notes:d.notes,recurTemplates:d.recurTemplates}:null;
+  // And for Mama's pension.
+  const m=d.pension;
+  if(m!==undefined&&!rows(m,r=>['in','out','save','use'].includes(r.type)&&isNum(r.amt)&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&isText(r.desc)))return null;
+  return ok?{...(c&&{categories:c}),...(k&&{weekly:k}),...(m&&{pension:m}),incomes:d.incomes,expenses:d.expenses,daily:d.daily,goals:d.goals,notes:d.notes,recurTemplates:d.recurTemplates}:null;
 }
 let pendingRestore=null;
 async function chooseRestoreFile(input){
@@ -1647,16 +1738,16 @@ async function chooseRestoreFile(input){
   let data=null;try{data=readBackup(await file.text());}catch(e){console.error(e);}
   if(!data){toast('Not a backup file. Nothing was changed.');return;}
   pendingRestore=data;
-  const labels={incomes:'Income entries',expenses:'Fixed expenses',daily:'Daily entries',goals:'Savings goals',recurTemplates:'Recurring setups',weekly:'Weekly turns',notes:'Monthly notes'};
-  const count=(d,k)=>k==='notes'?Object.values(d.notes).filter(Boolean).length:k==='weekly'?Object.values(d.weekly||window._weekly).filter(r=>r.who).length:d[k].length;
+  const labels={incomes:'Income entries',expenses:'Fixed expenses',daily:'Daily entries',goals:'Savings goals',recurTemplates:'Recurring setups',weekly:'Weekly turns',pension:'Mama\'s pension entries',notes:'Monthly notes'};
+  const count=(d,k)=>k==='notes'?Object.values(d.notes).filter(Boolean).length:k==='weekly'?Object.values(d.weekly||window._weekly).filter(r=>r.who).length:k==='pension'?(d.pension||window._pension).length:d[k].length;
   document.getElementById('rsFile').textContent=file.name;
-  document.getElementById('rsCounts').innerHTML=[...BACKUP_LISTS,'weekly','notes'].map(k=>'<tr><td>'+labels[k]+'</td><td class="text-right mono">'+count(allData(),k)+'</td><td class="text-right mono">'+count(data,k)+'</td></tr>').join('');
+  document.getElementById('rsCounts').innerHTML=[...BACKUP_LISTS,'weekly','pension','notes'].map(k=>'<tr><td>'+labels[k]+'</td><td class="text-right mono">'+count(allData(),k)+'</td><td class="text-right mono">'+count(data,k)+'</td></tr>').join('');
   openModal('modalRestore');
 }
 async function restoreBackup(){
   const btn=document.getElementById('rsBtn'),cancel=document.getElementById('rsCancel');
   btn.disabled=true;cancel.disabled=true;
-  if(BACKUP_LISTS.some(k=>allData()[k].length)||Object.keys(window._weekly).length||Object.values(window._notes).some(Boolean))downloadBackup('budget_before_restore');
+  if(BACKUP_LISTS.some(k=>allData()[k].length)||Object.keys(window._weekly).length||window._pension.length||Object.values(window._notes).some(Boolean))downloadBackup('budget_before_restore');
   try{
     await window._replaceCloud(pendingRestore);
     pendingRestore=null;closeModal('modalRestore');refreshAll();toast('Backup restored.');
@@ -1665,7 +1756,7 @@ async function restoreBackup(){
 }
 function refreshAll(){
   document.getElementById('backupBanner').style.display='none';
-  render();renderRecurringPage();openCalc();renderSavingsPage();renderCategoriesPage();renderWeeklyPage();
+  render();renderRecurringPage();openCalc();renderSavingsPage();renderCategoriesPage();renderWeeklyPage();resetPensionForm();renderPensionPage();
 }
 // ERASE EVERYTHING
 function openEraseAll(){document.getElementById('eaConfirm').value='';document.getElementById('eaBtn').disabled=true;openModal('modalEraseAll');}
@@ -1674,7 +1765,7 @@ async function eraseAll(){
   btn.disabled=true;cancel.disabled=true;
   downloadBackup();
   try{
-    await window._replaceCloud({incomes:[],expenses:[],daily:[],goals:[],notes:{},recurTemplates:[],weekly:{}});
+    await window._replaceCloud({incomes:[],expenses:[],daily:[],goals:[],notes:{},recurTemplates:[],weekly:{},pension:[]});
     closeModal('modalEraseAll');refreshAll();toast('Everything erased.');
   }catch(e){console.error(e);btn.disabled=false;toast('Could not erase. Your data is unchanged.');}
   cancel.disabled=false;

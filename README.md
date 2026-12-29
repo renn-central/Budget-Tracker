@@ -53,17 +53,25 @@ The Savings tab holds the calculator and your goals. An entry with the category 
 
 A goal can have an optional **target date**. The goal then shows about how much to save per payday (the 15th and 30th, 28th in February) to get there: what is still missing, divided by the paydays left up to that date. The payday you are in counts until you put money into that goal.
 
+## Mama's Pension
+
+A separate record of Mama's money. Nothing here counts as your income, spending or savings goals.
+
+- **Pension came in** adds to Left over. **Money spent** (date, what for, amount) takes from it.
+- **Put into emergency savings** moves money from Left over into Mama's emergency savings. **Used emergency savings** records what it was spent on.
+- Left over carries on to the next pension.
+
 ## Categories
 
 The Categories tab adds, renames and removes the choices for fixed and daily entries. Savings cannot be changed, because it feeds the goals.
 
 ## Starting over
 
-"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal, recurring expense and weekly turn. Your category names are kept. Close the tracker on other devices and tabs first.
+"Erase everything…" at the bottom of the Budget page downloads a backup file, then removes every month, savings goal, recurring expense, weekly turn and pension entry. Your category names are kept. Close the tracker on other devices and tabs first.
 
 ## Backup and restore
 
-- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all paydays, income, expenses, daily spending, notes, savings goals, recurring setups, category names and the weekly table.
+- **Back up** (top of the page, or "Back up everything" at the bottom of the Budget page) downloads one `.json` file with all paydays, income, expenses, daily spending, notes, savings goals, recurring setups, category names, the weekly table and Mama's pension.
 - **Restore from backup…** loads such a file. It shows what is in the tracker now next to what is in the file, and asks before replacing. It replaces everything; it does not combine. A copy of the current data downloads first.
 - **Export this tab (CSV)** is for opening in a spreadsheet. It cannot be restored.
 
