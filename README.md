@@ -44,7 +44,7 @@ The Home Weekly tab lists every Sunday of 2027 with who sends the grocery money,
 
 ## Savings
 
-The Savings tab holds the calculator and your goals. An entry with the category **Savings** shows up in a goal when its note mentions the goal's name (note "Kazakhstan May 2027" goes to the goal "Kazakhstan").
+The Savings tab holds the calculator and your goals. Each goal shows as a jar or a cup that fills up as you save. An entry with the category **Savings** shows up in a goal when its note mentions the goal's name (note "Kazakhstan May 2027" goes to the goal "Kazakhstan").
 
 - Fixed expenses count once they are fully paid. If you paid part, it counts when the carried-over rest is paid too.
 - Daily and unplanned entries count as soon as you add them.

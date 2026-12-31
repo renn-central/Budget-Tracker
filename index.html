@@ -4,46 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Budget Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* DARK — cards slightly lighter for contrast */
+/* CAFÉ THEME. Dark is the evening café (espresso), light is the morning one (latte). */
 [data-theme="dark"]{
-  --bg:#0e0d0b;
-  --bg2:#181714;
-  --surface:#2c2b28;
-  --surface2:#343330;
-  --border:#3e3c38;
-  --border-strong:#524f4a;
-  --text:#f0ede6;--text-muted:#9a9790;--text-faint:#5a5850;
-  --green:#3ecf8e;--green-bg:#0d2e1e;--green-dim:#1a4a32;--green-text:#3ecf8e;
-  --red:#f87060;--red-bg:#2e1410;--red-dim:#4a201a;--red-text:#f87060;
-  --amber:#f0a830;--amber-bg:#2e1e08;--amber-dim:#4a3010;--amber-text:#f0a830;
-  --blue:#60a8f8;--blue-bg:#0e1e30;--blue-dim:#1a3050;--blue-text:#60a8f8;
-  --purple:#b08af0;--purple-bg:#1e1030;
-  --shadow:0 2px 8px rgba(0,0,0,.5);
+  --bg:#1c1310;--bg2:#251a15;--surface:#34251e;--surface2:#3f2e25;
+  --border:#4d392e;--border-strong:#6a5041;
+  --text:#fbefe0;--text-muted:#c4a993;--text-faint:#8d7565;
+  --green:#57cf8f;--green-bg:#17331f;--green-dim:#255035;--green-text:#6fdca2;
+  --red:#ff7a68;--red-bg:#43190f;--red-dim:#66291c;--red-text:#ff8d7c;
+  --amber:#f5b03c;--amber-bg:#43290a;--amber-dim:#664012;--amber-text:#f8bc55;
+  --blue:#74b4f5;--blue-bg:#16293f;--blue-dim:#244265;--blue-text:#86bff8;
+  --purple:#c29cf5;--purple-bg:#2f1d42;
+  --accent:#e8a25c;--accent-strong:#f3b877;--accent-ink:#2a170b;
+  --awning-a:#c8643f;--awning-b:#f3e2cc;--dot:rgba(232,162,92,.09);
+  --jar-glass:#8d7565;--coffee:#b8773f;--crema:#e8c08a;--honey:#e9a93a;--honey-top:#f7cd6e;
+  --shadow:0 4px 14px rgba(0,0,0,.4);
 }
-/* LIGHT — background slightly darker so cards pop */
 [data-theme="light"]{
-  --bg:#dedad2;
-  --bg2:#d4cfc6;
-  --surface:#ffffff;
-  --surface2:#f5f3ef;
-  --border:#e0ddd5;
-  --border-strong:#c8c4ba;
-  --text:#1a1916;--text-muted:#6b6860;--text-faint:#a8a49c;
-  --green:#0a5c45;--green-bg:#dff2eb;--green-dim:#c0e8d8;--green-text:#0a5c45;
-  --red:#8b3318;--red-bg:#fceae4;--red-dim:#f5c8bc;--red-text:#8b3318;
-  --amber:#5c3606;--amber-bg:#fdf0d8;--amber-dim:#f5d898;--amber-text:#5c3606;
-  --blue:#0a3d6b;--blue-bg:#deeeff;--blue-dim:#b8d8f8;--blue-text:#0a3d6b;
-  --purple:#3d1a6b;--purple-bg:#ede8ff;
-  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.06);
+  --bg:#f5e6d0;--bg2:#efdcc2;--surface:#fffaf2;--surface2:#fbf0e0;
+  --border:#ead8bf;--border-strong:#d3b897;
+  --text:#3b2417;--text-muted:#7a5c48;--text-faint:#a88d76;
+  --green:#1f8a5b;--green-bg:#dcf1e2;--green-dim:#bde3ca;--green-text:#146b45;
+  --red:#c4442b;--red-bg:#fde3da;--red-dim:#f6bfb0;--red-text:#a5321d;
+  --amber:#b97a10;--amber-bg:#fdecc4;--amber-dim:#f2d389;--amber-text:#7a4a05;
+  --blue:#2670b8;--blue-bg:#dfedfb;--blue-dim:#bbd7f3;--blue-text:#175488;
+  --purple:#6b3fa8;--purple-bg:#eee4fb;
+  --accent:#a4522b;--accent-strong:#8a411f;--accent-ink:#fff8ef;
+  --awning-a:#c25c3a;--awning-b:#fff6e8;--dot:rgba(164,82,43,.09);
+  --jar-glass:#b39a83;--coffee:#8d5530;--crema:#d9a86c;--honey:#e2991f;--honey-top:#f4c04e;
+  --shadow:0 2px 4px rgba(94,56,30,.08),0 8px 20px rgba(94,56,30,.1);
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s;}
 .loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;gap:14px;}
 .loading-screen.hidden{opacity:0;pointer-events:none;}
-.loading-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;}
+.loading-title{font-family:'Fraunces',serif;font-size:22px;font-weight:700;}
 .loading-sub{font-size:13px;color:var(--text-faint);text-align:center;max-width:320px;padding:0 1rem;}
 .auth-uid{font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);background:var(--surface);border:1px solid var(--border-strong);border-radius:7px;padding:6px 10px;user-select:all;word-break:break-all;max-width:320px;}
 .loading-screen [hidden]{display:none;}
@@ -52,8 +49,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
 
 .app-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:200;}
-.app-header h1{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
-.app-header h1 .sub{color:var(--text-faint);font-weight:400;font-size:13px;font-family:'DM Sans',sans-serif;}
+.app-header h1{font-family:'Fraunces',serif;font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+.app-header h1 .sub{color:var(--text-faint);font-weight:400;font-size:13px;font-family:'Nunito',sans-serif;}
 .header-right{display:flex;align-items:center;gap:10px;}
 .sync-status{font-size:11px;color:var(--text-faint);display:flex;align-items:center;gap:5px;}
 .sync-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;}
@@ -87,11 +84,11 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .pay-tab{flex:1;padding:8px 10px;font-size:13px;font-weight:600;font-family:inherit;border:none;border-radius:7px;background:transparent;color:var(--text-muted);cursor:pointer;white-space:nowrap;}
 .pay-tab.active{background:var(--surface);color:var(--green-text);box-shadow:var(--shadow);}
 .pay-range{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:1.25rem;}
-.mnav-label{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;min-width:150px;text-align:center;}
+.mnav-label{font-family:'Fraunces',serif;font-size:17px;font-weight:700;min-width:150px;text-align:center;}
 
 /* CARD TITLE — bolder + slightly bigger */
 .s-card-title,.card-title-bold{
-  font-family:'Syne',sans-serif;
+  font-family:'Fraunces',serif;
   font-size:12px;
   font-weight:700;
   text-transform:uppercase;
@@ -99,7 +96,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
   color:var(--text-muted);
   margin-bottom:.85rem;
 }
-.section-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);}
+.section-title{font-family:'Fraunces',serif;font-size:15px;font-weight:700;color:var(--text);}
 
 .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
 .s-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:var(--shadow);}
@@ -107,7 +104,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .s-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;}
 .s-label{font-size:12px;color:var(--text-muted);}
 .s-val{font-size:12px;font-weight:500;font-family:'DM Mono',monospace;}
-.balance-big{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;}
+.balance-big{font-family:'Fraunces',serif;font-size:24px;font-weight:700;}
 .income-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);}
 .income-row:last-of-type{border-bottom:none;}
 .income-name{font-size:12px;color:var(--text-muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -124,12 +121,12 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 /* CALC + GOALS */
 .savings-calc{margin-bottom:1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:var(--shadow);}
 .calc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;flex-wrap:wrap;gap:6px;}
-.calc-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.calc-title{font-family:'Fraunces',serif;font-size:14px;font-weight:700;}
 .calc-pay{font-size:12px;padding:4px 8px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);font-family:inherit;}
 .calc-body{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:.9rem;}
 .calc-income-display{display:flex;flex-direction:column;gap:2px;}
 .calc-income-label{font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;}
-.calc-income-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--green-text);}
+.calc-income-val{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--green-text);}
 .calc-income-note{font-size:10px;color:var(--text-faint);}
 .calc-vdiv{width:1px;height:44px;background:var(--border);flex-shrink:0;}
 .calc-pct-section{display:flex;flex-direction:column;gap:4px;}
@@ -139,18 +136,16 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .pct-input:focus{outline:none;border-color:var(--green);}
 .calc-result-section{flex:1;min-width:100px;}
 .calc-result-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
-.calc-result-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--green-text);}
+.calc-result-val{font-family:'Fraunces',serif;font-size:24px;font-weight:700;color:var(--green-text);}
 .calc-bar-wrap{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;border:1px solid var(--border);margin-top:5px;}
 .calc-bar{height:100%;border-radius:3px;background:var(--green);transition:width .3s;}
 .calc-note{font-size:11px;color:var(--text-faint);margin-top:4px;}
 /* Total savings tracker inside calc card */
 .total-savings-strip{border-top:1px solid var(--border);margin-top:.85rem;padding-top:.85rem;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .ts-label{font-size:11px;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.06em;}
-.ts-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--green-text);}
+.ts-val{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--green-text);}
 .ts-sub{font-size:11px;color:var(--text-faint);margin-top:1px;}
 
-.goal-track{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;border:1px solid var(--border);margin-top:3px;}
-.goal-fill{height:100%;border-radius:3px;transition:width .4s;}
 
 /* SECTION */
 .section-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:1.25rem;box-shadow:var(--shadow);overflow:hidden;}
@@ -229,7 +224,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .daily-strip{display:flex;gap:24px;padding:.8rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface2);flex-wrap:wrap;}
 .ds-item{display:flex;flex-direction:column;gap:2px;}
 .ds-label{font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;}
-.ds-val{font-size:18px;font-weight:600;font-family:'Syne',sans-serif;}
+.ds-val{font-size:18px;font-weight:600;font-family:'Fraunces',serif;}
 
 /* CATEGORY BREAKDOWN CARD — standalone */
 .cat-breakdown-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow);}
@@ -242,7 +237,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .cat-row-amt{font-size:11px;color:var(--text);font-family:'DM Mono',monospace;white-space:nowrap;}
 
 /* SAVINGS PAGE */
-.goal-balance{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--green-text);}
+.goal-balance{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--green-text);}
 .goal-ledger{margin-top:8px;max-height:160px;overflow-y:auto;}
 .ledger-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px;}
 .ledger-row:last-child{border-bottom:none;}
@@ -309,13 +304,13 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .year-nav{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;}
 .year-nav-btn{width:32px;height:32px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);cursor:pointer;color:var(--text-muted);font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
 .year-nav-btn:hover{background:var(--surface2);color:var(--text);}
-.year-label{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.year-label{font-family:'Fraunces',serif;font-size:18px;font-weight:700;}
 .year-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.25rem;}
 .ys-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;}
 .ys-label{font-size:11px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;}
-.ys-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;}
+.ys-val{font-family:'Fraunces',serif;font-size:22px;font-weight:700;}
 .chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;overflow-x:auto;}
-.chart-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:1rem;}
+.chart-title{font-family:'Fraunces',serif;font-size:14px;font-weight:700;margin-bottom:1rem;}
 .bar-chart{display:flex;align-items:flex-end;gap:6px;height:160px;padding-bottom:24px;}
 .bar-group{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:36px;}
 .bar-month{font-size:10px;color:var(--text-faint);margin-top:4px;text-align:center;}
@@ -331,7 +326,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .highlights{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1.25rem;}
 .hl-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;}
 .hl-label{font-size:11px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
-.hl-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:2px;}
+.hl-val{font-family:'Fraunces',serif;font-size:16px;font-weight:700;margin-bottom:2px;}
 .hl-sub{font-size:12px;color:var(--text-muted);}
 .month-expand{cursor:pointer;}
 .month-expand:hover td{background:var(--surface2)!important;}
@@ -340,7 +335,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(2px);}
 .modal-overlay.hidden{display:none;}
 .modal{background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;padding:1.5rem;width:100%;max-width:480px;box-shadow:0 24px 64px rgba(0,0,0,.4);max-height:90vh;overflow-y:auto;}
-.modal-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.25rem;}
+.modal-title{font-family:'Fraunces',serif;font-size:15px;font-weight:700;margin-bottom:1.25rem;}
 .modal-form-grid{display:grid;gap:10px;}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem;flex-wrap:wrap;}
 .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface2);border:1px solid var(--border-strong);color:var(--text);padding:.65rem 1.2rem;border-radius:7px;font-size:13px;z-index:999;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;}
@@ -364,6 +359,47 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   .wk-table td.wk-wide{grid-column:1/-1;}
 }
 @media(max-width:400px){.header-right .btn-sm:not(#signOutBtn){display:none;}.mnav-label{min-width:120px;font-size:14px;}}
+
+/* CAFÉ DETAILS */
+body{background-image:radial-gradient(var(--dot) 2.5px,transparent 3px),radial-gradient(var(--dot) 2.5px,transparent 3px);background-size:36px 36px;background-position:0 0,18px 18px;}
+.app-header{border-bottom:none;height:58px;}
+.app-header::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;background:radial-gradient(circle at 14px 0,var(--awning-a) 13px,transparent 14px) 0 0/56px 12px repeat-x,radial-gradient(circle at 14px 0,var(--awning-b) 13px,transparent 14px) 28px 0/56px 12px repeat-x;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));}
+.app-header h1{font-size:18px;}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--accent);font-size:18px;flex-shrink:0;}
+.nav-tabs{gap:6px;padding:18px 1rem 8px;}
+.nav-tab{border:none;border-radius:999px;padding:8px 16px;font-weight:700;}
+.nav-tab:hover{background:var(--surface2);}
+.nav-tab.active,.nav-tab.active:hover{background:var(--accent);color:var(--accent-ink);}
+.toggle-track.on{background:var(--accent);}
+.s-card,.section-card,.savings-calc,.cat-breakdown-card,.ys-card,.hl-card,.chart-wrap,.monthly-table{border-radius:18px;box-shadow:var(--shadow);}
+.s-card,.savings-calc{border-top:4px solid var(--accent);}
+.section-head{background:var(--surface2);}
+.section-title,.s-card-title,.card-title-bold{color:var(--accent-strong);}
+.section-title{font-size:16px;}
+.pay-tabs{border-radius:999px;padding:4px;}
+.pay-tab{border-radius:999px;font-weight:700;}
+.pay-tab.active{background:var(--accent);color:var(--accent-ink);}
+.mnav-btn,.year-nav-btn{border-radius:50%;}
+.btn,.btn-sm,.mini-btn{border-radius:999px;}
+.btn-filled,[data-theme="light"] .btn-filled,.mini-btn,[data-theme="light"] .mini-btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;}
+.mini-input,.fg input,.fg select,.fg textarea,.calc-pay,.pct-input,.notes-textarea,.paid-input,.paid-input-mobile{border-radius:10px;}
+.entry-card{border-radius:14px;}
+.modal{border-radius:20px;}
+.calc-bar{background:var(--accent);}
+.pct-input:focus{border-color:var(--accent);}
+.loading-spinner{border-top-color:var(--accent);}
+.loading-screen::before{content:'☕';font-size:42px;}
+
+/* SAVINGS JARS AND CUPS */
+.goal-top{display:flex;align-items:center;gap:16px;margin-bottom:.9rem;}
+.goal-art{width:92px;height:104px;flex-shrink:0;}
+.goal-figures{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;}
+.goal-art .glass{fill:var(--bg2);stroke:var(--jar-glass);stroke-width:3;}
+.goal-art .line{fill:none;stroke:var(--jar-glass);stroke-width:3;stroke-linecap:round;}
+.goal-art .lid{fill:var(--accent);}
+.goal-art .steam{fill:none;stroke:var(--text-faint);stroke-width:2.5;stroke-linecap:round;}
+.goal-art .shine{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:4;stroke-linecap:round;}
+@media(max-width:640px){.app-header h1{font-size:15px;gap:6px;white-space:nowrap;}.app-header h1 .sub{display:none;}.logo{width:28px;height:28px;font-size:15px;}.header-right{gap:8px;}.nav-tabs{gap:2px;padding:16px .5rem 6px;}.nav-tab{padding:7px 9px;}}
 </style>
 </head>
 <body>
@@ -381,7 +417,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   <div class="bbn-actions"><button onclick="backupAll()">Back up now</button><button class="close-banner" onclick="dismissBanner()">×</button></div>
 </div>
 <header class="app-header">
-  <h1>Budget Tracker <span class="sub">/ Personal</span></h1>
+  <h1><span class="logo" aria-hidden="true">☕</span>Budget Tracker <span class="sub">/ Personal</span></h1>
   <div class="header-right">
     <div class="sync-status"><div class="sync-dot" id="syncDot"></div><span id="syncLabel">Synced</span></div>
     <div class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
@@ -393,10 +429,10 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
   </div>
 </header>
 <div class="nav-tabs">
-  <button class="nav-tab active" onclick="showPage('main')">📊 Budget</button>
+  <button class="nav-tab active" onclick="showPage('main')">☕ Budget</button>
   <button class="nav-tab" onclick="showPage('weekly')">🛒 Home Weekly</button>
   <button class="nav-tab" onclick="showPage('recurring')">🔁 Recurring</button>
-  <button class="nav-tab" onclick="showPage('savings')">🏦 Savings</button>
+  <button class="nav-tab" onclick="showPage('savings')">🍯 Savings</button>
   <button class="nav-tab" onclick="showPage('yearly')">📅 Yearly</button>
   <button class="nav-tab" onclick="showPage('categories')">🏷 Categories</button>
   <button class="nav-tab" onclick="showPage('pension')">👵 Mama's Pension</button>
@@ -545,7 +581,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
 <!-- ══ HOME WEEKLY ══ -->
 <div class="page" id="page-weekly">
-  <div style="margin-bottom:1.25rem;"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">🛒 Home Weekly Budget</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Grocery money sent home every Sunday. Your weeks show up in Fixed expenses, due on that Sunday.</div></div>
+  <div style="margin-bottom:1.25rem;"><div style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;">🛒 Home Weekly Budget</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Grocery money sent home every Sunday. Your weeks show up in Fixed expenses, due on that Sunday.</div></div>
   <div id="wkWarn"></div>
   <div class="month-bar">
     <div class="month-nav">
@@ -571,7 +607,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 <!-- ══ RECURRING ══ -->
 <div class="page" id="page-recurring">
   <div style="margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-    <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">🔁 Recurring Expenses</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Auto-populate each month.</div></div>
+    <div><div style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;">🔁 Recurring Expenses</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Auto-populate each month.</div></div>
     <button class="btn-sm" onclick="openRecurringForm()">+ New recurring</button>
   </div>
   <div class="section-card"><div style="padding:1rem 1.25rem;" id="recurringList"><div style="text-align:center;color:var(--text-faint);padding:2rem 0;font-size:13px;">No recurring expenses yet.</div></div></div>
@@ -580,7 +616,7 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 <!-- ══ SAVINGS ══ -->
 <div class="page" id="page-savings">
   <div style="margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-    <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">🏦 Savings Goals</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Track deposits, withdrawals, and progress.</div></div>
+    <div><div style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;">🍯 Savings Goals</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Watch your jars and cups fill up.</div></div>
     <button class="btn-sm" onclick="openAddGoalForm()">+ New goal</button>
   </div>
   <div class="savings-calc">
@@ -654,13 +690,13 @@ tfoot td{font-size:13px;font-weight:600;padding:9px 10px;border-top:2px solid va
 
 <!-- ══ CATEGORIES ══ -->
 <div class="page" id="page-categories">
-  <div style="margin-bottom:1.25rem;"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">🏷 Categories</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Renaming updates your existing entries. Deleting only removes the choice; old entries keep the name.</div></div>
+  <div style="margin-bottom:1.25rem;"><div style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;">🏷 Categories</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Renaming updates your existing entries. Deleting only removes the choice; old entries keep the name.</div></div>
   <div class="cats-grid" id="catsPage"></div>
 </div>
 
 <!-- ══ MAMA'S PENSION ══ -->
 <div class="page" id="page-pension">
-  <div style="margin-bottom:1.25rem;"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">👵 Mama's Pension</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Mama's money, kept apart from your own budget.</div></div>
+  <div style="margin-bottom:1.25rem;"><div style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;">👵 Mama's Pension</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Mama's money, kept apart from your own budget.</div></div>
   <div class="mp-grid">
     <div class="s-card"><div class="s-card-title">Left over</div><div class="balance-big" id="mpLeft">₱0.00</div><div class="mp-meta">Carries on to the next pension</div></div>
     <div class="s-card"><div class="s-card-title">Mama's emergency savings</div><div class="balance-big" id="mpSaved" style="color:var(--blue-text);">₱0.00</div><div class="mp-meta">Kept aside, not part of left over</div></div>
@@ -1560,14 +1596,24 @@ function renderSavingsPage(){
   const loose=linked.filter(x=>!x.goal);
   const unmatched=!loose.length?'':'<div class="section-card" style="margin-bottom:1rem;border-color:var(--amber-dim);"><div class="section-head"><div class="section-head-left"><span class="section-title">Savings without a goal</span><span class="section-subtitle">The note did not name one goal'+(goals.length?'. Pick it here.':'. Create a goal first.')+'</span></div></div><div style="padding:.5rem 1.25rem 1rem;">'+loose.map(x=>row(x,goals.length?'<select class="pick-goal" aria-label="Goal" onchange="assignGoal(\''+x.kind+'\',\''+x.entry.id+'\',this.value)"><option value="">Pick goal…</option>'+goals.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')+'</select>':'')).join('')+'</div></div>';
   if(!goals.length){el.innerHTML=unmatched+'<div class="section-card"><div style="text-align:center;padding:2.5rem;color:var(--text-faint);font-size:13px;">No savings goals yet.</div></div>';return;}
-  el.innerHTML=unmatched+goals.map(g=>{
+  el.innerHTML=unmatched+goals.map((g,i)=>{
     const tx=goalTx(g,linked),bal=goalBalance(tx);
     const pct=Math.min(100,Math.round((bal/g.target)*100));
     const color=pct>=100?'var(--green-text)':'var(--blue-text)';
     const txRows=tx.length?tx.sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t,t.kind?'<span style="width:28px;"></span>':'<button class="btn-icon del" onclick="deleteGoalTx(\''+g.id+'\',\''+t.id+'\')" style="margin-left:4px;">×</button>')).join(''):'<div style="font-size:12px;color:var(--text-faint);padding:6px 0;">No transactions yet.</div>';
     // saved green, target blue
-    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+esc(g.name)+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span>'+(goalDate(g)?' · by '+longDate(g.by):'')+'</span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div><div class="goal-track" style="height:6px;border:1px solid var(--border);margin-bottom:.9rem;"><div class="goal-fill" style="width:'+pct+'%;background:'+color+';"></div></div>'+goalPlan(g,tx,bal)+'<div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" min="'+FIRST_DAY+'" max="'+YEAR+'-12-31" value="'+(validDate(today())?today():FIRST_DAY)+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
+    return'<div class="section-card" style="margin-bottom:1rem;"><div class="section-head"><div class="section-head-left"><span class="section-title">'+esc(g.name)+'</span><span class="section-subtitle">Target: <span style="color:var(--blue-text);font-weight:600;">'+fmt(g.target)+'</span>'+(goalDate(g)?' · by '+longDate(g.by):'')+'</span></div><div style="display:flex;gap:6px;"><button class="btn-icon edit" onclick="openEditGoal(\''+g.id+'\')" title="Edit">✎</button><button class="btn-icon del" onclick="deleteGoal(\''+g.id+'\')" title="Delete">×</button></div></div><div style="padding:1rem 1.25rem;"><div class="goal-top">'+goalArt(pct,i)+'<div class="goal-figures"><span class="goal-balance" style="color:var(--green-text);">'+fmt(bal)+'</span><span style="font-size:12px;color:'+color+';font-weight:600;">'+pct+'% of <span style="color:var(--blue-text);">'+fmt(g.target)+'</span></span>'+(pct>=100?'<span class="pill pill-full">🎉 Goal reached!</span>':'')+'</div></div>'+goalPlan(g,tx,bal)+'<div class="goal-ledger">'+txRows+'</div><div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;"><div class="fg" style="flex:2;min-width:100px;"><label>Description</label><input type="text" id="gtDesc_'+g.id+'" class="mini-input" style="height:32px;" placeholder="e.g. Monthly savings"></div><div class="fg" style="width:90px;"><label>Amount (₱)</label><input type="number" id="gtAmt_'+g.id+'" class="mini-input" style="height:32px;" min="0" step="0.01"></div><div class="fg" style="width:130px;"><label>Date</label><input type="date" id="gtDate_'+g.id+'" class="mini-input" style="height:32px;" min="'+FIRST_DAY+'" max="'+YEAR+'-12-31" value="'+(validDate(today())?today():FIRST_DAY)+'"></div><button class="mini-btn" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'in\')">+ Deposit</button><button class="mini-btn mini-btn-danger" style="height:32px;" onclick="addGoalTx(\''+g.id+'\',\'out\')">− Withdraw</button></div></div></div>';
   }).join('');
+}
+
+// GOAL PICTURES — goals take turns being a jar and a cup, filled to the share saved.
+function goalArt(pct,i){
+  const full=Math.max(0,Math.min(100,pct||0)),cup=i%2===1,id='fill'+i;
+  const shape=cup?'M14 38H70V72Q70 96 46 96H38Q14 96 14 72Z':'M24 22H68V28Q80 34 80 46V86Q80 97 69 97H23Q12 97 12 86V46Q12 34 24 28Z';
+  const top=cup?40:28,bottom=cup?96:97,y=bottom-(bottom-top)*full/100;
+  const liquid=full?'<g clip-path="url(#'+id+')"><rect x="0" y="'+y+'" width="92" height="'+(bottom-y)+'" fill="var(--'+(cup?'coffee':'honey')+')"/><rect x="0" y="'+y+'" width="92" height="'+Math.min(5,bottom-y)+'" fill="var(--'+(cup?'crema':'honey-top')+')"/></g>':'';
+  const extra=cup?'<path class="line" d="M70 48Q86 48 86 60T70 74"/><path class="line" d="M8 101H76"/>'+(full>=100?'<path class="steam" d="M30 30q-6-7 0-13t0-13M44 30q-6-7 0-13t0-13M58 30q-6-7 0-13t0-13"/>':''):'<rect class="lid" x="20" y="9" width="52" height="13" rx="4"/>';
+  return'<svg class="goal-art" viewBox="0 0 92 104" role="img" aria-label="'+(cup?'Cup':'Jar')+' '+Math.round(full)+'% full"><clipPath id="'+id+'"><path d="'+shape+'"/></clipPath><path class="glass" d="'+shape+'"/>'+liquid+'<path class="line" d="'+shape+'"/><path class="shine" d="'+(cup?'M22 48V72':'M20 50V82')+'"/>'+extra+'</svg>';
 }
 
 // MAMA'S PENSION — her money, so it never enters your income, expenses, savings goals or totals.
